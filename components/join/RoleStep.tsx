@@ -3,28 +3,32 @@
 import { useId } from "react";
 import { Button } from "@/components/ui/Button";
 import { CreamScreen, BackButton } from "@/components/ui/Screen";
-import { NICKNAME_MAX, ROLES, ROLE_INFO, type Role } from "@/lib/roles";
+import { Check } from "lucide-react";
+import { NICKNAME_MAX, ROLES, ROLE_INFO, toggleRole, type Role } from "@/lib/roles";
 
-/** A2 "Who are you?": role + nickname. Matches design/screens/Role.dc.html. */
+/**
+ * A2 "Who are you?": roles + nickname. Matches design/screens/Role.dc.html.
+ * Pick every role that fits (an Inaanak stays alone, see toggleRole).
+ */
 export function RoleStep({
-  role,
+  roles,
   nickname,
-  onRole,
+  onRoles,
   onNickname,
   onNext,
   onBack,
-  subtitle = "Pick one so we know how you’ll play.",
+  subtitle = "Pick all that fit so we know how you’ll play.",
 }: {
-  role: Role | null;
+  roles: Role[];
   nickname: string;
-  onRole: (r: Role) => void;
+  onRoles: (r: Role[]) => void;
   onNickname: (n: string) => void;
   onNext: () => void;
   onBack?: () => void;
   subtitle?: string;
 }) {
   const nickId = useId();
-  const ready = role !== null && nickname.trim().length > 0;
+  const ready = roles.length > 0 && nickname.trim().length > 0;
 
   return (
     <CreamScreen>
@@ -37,13 +41,13 @@ export function RoleStep({
       <div className="mt-4 flex flex-col gap-2.5" role="group" aria-label="Your role">
         {ROLES.map((r) => {
           const info = ROLE_INFO[r];
-          const on = role === r;
+          const on = roles.includes(r);
           return (
             <button
               key={r}
               type="button"
               aria-pressed={on}
-              onClick={() => onRole(r)}
+              onClick={() => onRoles(toggleRole(roles, r))}
               className={`flex items-center gap-3.5 rounded-[20px] border-[3px] px-3.5 py-3 text-left ${
                 on ? "border-red bg-white" : "border-line bg-[#FFFBF3]"
               }`}
@@ -60,10 +64,19 @@ export function RoleStep({
                 </span>
                 <span className="block text-[13px] text-muted">{info.desc}</span>
               </span>
+              <span
+                aria-hidden
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[3px] ${
+                  on ? "border-red bg-red text-white" : "border-line bg-white"
+                }`}
+              >
+                {on && <Check size={16} strokeWidth={3.2} />}
+              </span>
             </button>
           );
         })}
       </div>
+      <p className="mt-1.5 text-[12px] text-muted">Grown-ups can pick more than one. An Inaanak plays as just an Inaanak.</p>
 
       <label htmlFor={nickId} className="mt-[18px] font-display text-[17px] font-extrabold">
         What should we call you?
@@ -76,7 +89,15 @@ export function RoleStep({
         autoComplete="off"
         autoCapitalize="words"
         enterKeyHint="next"
-        placeholder={role === "ninong" ? "Ninong Jun" : role === "relative" ? "Tita Lorna" : "Mika"}
+        placeholder={
+          roles.includes("ninong")
+            ? "Ninong Jun"
+            : roles.includes("relative")
+              ? "Tita Lorna"
+              : roles.includes("friend")
+                ? "Ate Joy"
+                : "Mika"
+        }
         onKeyDown={(e) => e.key === "Enter" && ready && onNext()}
         className="mt-1.5 h-[52px] rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink placeholder:font-semibold placeholder:text-muted/60 focus:border-green"
       />

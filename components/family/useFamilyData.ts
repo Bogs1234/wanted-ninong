@@ -11,7 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 export type Member = {
   user_id: string;
   nickname: string;
+  /** Main role (first of roles). Picks the home screen; see lib/roles.ts. */
   role: Role;
+  /** Every role they play here, for example Ninong + Relative. */
+  roles: Role[];
   is_host: boolean;
   /** They set a profile photo (it may still be hidden in this family). */
   hasPhoto: boolean;
@@ -54,7 +57,7 @@ export function useMembers(fid: string) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("memberships")
-        .select("user_id, nickname, role, is_host, picture_hidden, profiles(avatar_kind, avatar_path, buddy, santa_hat)")
+        .select("user_id, nickname, role, roles, is_host, picture_hidden, profiles(avatar_kind, avatar_path, buddy, santa_hat)")
         .eq("family_id", fid)
         .eq("status", "approved")
         .order("created_at");
@@ -78,6 +81,7 @@ export function useMembers(fid: string) {
           user_id: m.user_id,
           nickname: m.nickname,
           role: m.role,
+          roles: m.roles,
           is_host: m.is_host,
           hasPhoto: p?.avatar_kind === "photo",
           pictureHidden: m.picture_hidden,

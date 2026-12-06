@@ -53,7 +53,7 @@ export function JoinFlow() {
   const prefill = usePicturePrefill(uid);
 
   const [step, setStep] = useState<Step>("invite");
-  const [role, setRole] = useState<Role | null>(null);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [nickname, setNickname] = useState("");
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -114,7 +114,7 @@ export function JoinFlow() {
     );
 
   async function askToJoin() {
-    if (!role || !choice || !uid) return;
+    if (!roles.length || !choice || !uid) return;
     setBusy(true);
     setError(null);
     try {
@@ -122,7 +122,7 @@ export function JoinFlow() {
       const { data: fid, error: joinErr } = await createClient().rpc("join_family", {
         code,
         my_nickname: nickname.trim(),
-        my_role: role,
+        my_roles: roles,
       });
       if (joinErr) throw joinErr;
       router.replace(`/f/${fid}`);
@@ -135,9 +135,9 @@ export function JoinFlow() {
   if (step === "role")
     return (
       <RoleStep
-        role={role}
+        roles={roles}
         nickname={nickname}
-        onRole={setRole}
+        onRoles={setRoles}
         onNickname={setNickname}
         onBack={() => setStep("invite")}
         onNext={() => setStep("picture")}

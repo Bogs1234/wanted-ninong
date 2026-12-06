@@ -8,14 +8,18 @@ import { GreenScreen } from "@/components/ui/Screen";
 import { friendlyError } from "@/lib/errors";
 import type { MyFamily } from "@/lib/families";
 import type { PictureChoice } from "@/lib/picture";
-import { NICKNAME_MAX, ROLE_INFO, ROLES, type Role } from "@/lib/roles";
+import { NICKNAME_MAX, ROLE_INFO, ROLES, rolesLabel, toggleRole, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
 
 const JOIN_AS: Record<Role, string> = {
   ninong: "Join as their Ninong",
   inaanak: "Join as their Inaanak",
   relative: "Join as a Relative",
+  friend: "Join as a Friend",
 };
+
+const joinLabel = (roles: Role[]) =>
+  roles.length === 1 ? JOIN_AS[roles[0]] : roles.length ? `Join as ${rolesLabel(roles)}` : "Pick how you’ll play";
 
 /**
  * E1 "Invited by another family" (design/screens/JoinAnother.dc.html).
@@ -37,12 +41,12 @@ export function JoinAnother({
   onJoined: (fid: string) => void;
 }) {
   const nickId = useId();
-  const [role, setRole] = useState<Role>(known.role);
+  const [roles, setRoles] = useState<Role[]>(known.roles);
   const [nickname, setNickname] = useState(known.nickname);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const ready = nickname.trim().length > 0 && !busy;
+  const ready = roles.length > 0 && nickname.trim().length > 0 && !busy;
 
   async function join() {
     setBusy(true);
@@ -50,7 +54,7 @@ export function JoinAnother({
     const { data: fid, error: e } = await createClient().rpc("join_family", {
       code,
       my_nickname: nickname.trim(),
-      my_role: role,
+      my_roles: roles,
     });
     if (e || !fid) {
       setError(friendlyError(e));
@@ -90,16 +94,16 @@ export function JoinAnother({
         <div className="text-[12px] font-extrabold tracking-[0.05em] text-muted uppercase">
           In the {family.name}, you’re
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Your role in this family">
+        <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Your roles in this family">
           {ROLES.map((r) => {
-            const on = role === r;
+            const on = roles.includes(r);
             return (
               <button
                 key={r}
                 type="button"
                 aria-pressed={on}
-                onClick={() => setRole(r)}
-                className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] px-1 py-2 ${
+                onClick={() => setRoles(toggleRole(roles, r))}
+                className={`flex min-h-11 items-center gap-2 rounded-2xl border-[3px] px-2 py-2 ${
                   on ? "border-red bg-white" : "border-line bg-[#FFFBF3]"
                 }`}
               >
@@ -114,7 +118,9 @@ export function JoinAnother({
             );
           })}
         </div>
-        <p className="mt-2 text-[13px] text-muted">{ROLE_INFO[role].desc}</p>
+        <p className="mt-2 text-[13px] text-muted">
+          {roles.length === 1 ? ROLE_INFO[roles[0]].desc : "Grown-ups can pick more than one. An Inaanak plays as just an Inaanak."}
+        </p>
 
         <label htmlFor={nickId} className="mt-3 block font-display text-[16px] font-extrabold">
           Your name in this family
@@ -129,7 +135,7 @@ export function JoinAnother({
           className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink focus:border-green"
         />
 
-        {role === "ninong" && (
+        {roles.includes("ninong") && (
           <div className="mt-3 flex items-center gap-2 text-[13px] font-bold text-green">
             <Shield size={16} strokeWidth={2.6} aria-hidden />
             Your hiding rules come with you.
@@ -144,7 +150,7 @@ export function JoinAnother({
         </p>
       )}
       <Button className="relative" fullWidth onClick={join} disabled={!ready}>
-        {busy ? "One moment..." : JOIN_AS[role]}
+        {busy ? "One moment..." : joinLabel(roles)}
       </Button>
       <p className="relative mt-3 text-center text-[13px] font-bold text-mint">
         {family.host_nickname ?? "The host"} says yes first. Your picture stays the same.

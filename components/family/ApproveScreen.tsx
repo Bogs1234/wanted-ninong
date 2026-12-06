@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useMembership } from "./MemberGate";
 import { ReportedPosts } from "./ReportedPosts";
 
-type Person = { user_id: string; nickname: string; role: Role; status: string };
+type Person = { user_id: string; nickname: string; roles: Role[]; status: string };
 
 /** A4 "Who wants to join?". Matches design/screens/Approve.dc.html. Host only. */
 export function ApproveScreen() {
@@ -59,7 +59,7 @@ function HostApprovals() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("memberships")
-        .select("user_id, nickname, role, status")
+        .select("user_id, nickname, roles, status")
         .eq("family_id", fid)
         .in("status", ["pending", "approved"])
         .order("created_at");
@@ -189,9 +189,14 @@ function HostApprovals() {
               <Avatar name={p.nickname} size={44} frame="plain" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[15px] font-extrabold">{p.nickname}</div>
-                <span className={`rounded-full px-2 py-0.5 text-[12px] font-extrabold ${ROLE_INFO[p.role].tag}`}>
-                  {ROLE_INFO[p.role].label}
-                </span>
+                {/* Every role they asked for: the host says yes to all of them. */}
+                <div className="flex flex-wrap gap-1">
+                  {p.roles.map((r) => (
+                    <span key={r} className={`rounded-full px-2 py-0.5 text-[12px] font-extrabold ${ROLE_INFO[r].tag}`}>
+                      {ROLE_INFO[r].label}
+                    </span>
+                  ))}
+                </div>
               </div>
               {p.justJoined ? (
                 <span className="text-[14px] font-extrabold text-green">Joined</span>

@@ -23,6 +23,7 @@ after which the family's game is archived.
 | Host | The grown-up who created the family. Approves who joins. Any role + host powers. |
 | Inaanak (Hunter) | A child looking for their ninongs. |
 | Relative (Spotter) | Any family member who helps by spotting ninongs. |
+| Friend (Spotter) | A friend of the family. Plays exactly like a Relative (decided Dec 7). |
 | Ninong (Wanted) | A godfather who accepted the challenge. He is also a spotter for the *other* ninongs in that family (never himself). |
 | Sighting | A photo + place name + note about one ninong, posted to one family. |
 | Huli ka | An inaanak's "caught you!" sent to a ninong after a sighting. |
@@ -30,6 +31,14 @@ after which the family's game is archived.
 
 One person = one account, and can be in **many families with a different role in each**
 (e.g. Ninong in the Dela Cruz Family, Spotter in the Santos–Reyes Clan, Host of his own).
+
+**Several roles in one family (decided Dec 7).** A grown-up can pick more than one of
+Relative / Friend / Ninong in the same family (e.g. Tito Ben is a Ninong and a Relative).
+An **Inaanak stays alone**: picking Inaanak clears the other roles and the other way round,
+so the kid rules (no location, no safe places) stay simple. The database enforces this too.
+The first role in the order Inaanak, Ninong, Relative, Friend is the **main role**: it picks
+the home screen (a Ninong + Relative gets the Ninong home, which has the camera too).
+Everywhere else a person can do what any of their roles can do.
 
 ## 3. Joining (screens A1–A4)
 
@@ -44,8 +53,9 @@ phone" below). A host who already has one (hosting a second family) skips that s
 **Join from a link (everyone else), A1 → A2 → A3:**
 1. A1 *Invite*: shows family name, who invited, number of players. "No password needed."
    Opening it signs the device in **anonymously** if it isn't already.
-2. A2 *Who are you?*: Inaanak / Relative / Ninong, plus a nickname ("Mika",
-   "Tita Lorna", "Ninong Jun"). The nickname is per family.
+2. A2 *Who are you?*: Inaanak / Relative / Ninong / Friend ("Pick all that fit", see
+   "Several roles" above), plus a nickname ("Mika", "Tita Lorna", "Ninong Jun"). The
+   nickname is per family. The host picks roles the same way when creating a family.
 3. A3 *Add your picture*: choose one:
    - **Take a selfie** or **choose from gallery** (own photo), or
    - **Pick a Christmas buddy** (star, tree, gift, bell, snowman).
@@ -54,12 +64,13 @@ phone" below). A host who already has one (hosting a second family) skips that s
    - Button **Ask to join** creates a *pending* membership.
 4. The person sees "Waiting for [Host] to say yes" until approved.
 
-**A4 Host approves:** list of pending people with role tag; **Yes!** approves, **X** declines.
+**A4 Host approves:** list of pending people with a tag for each role they picked; **Yes!** approves, **X** declines.
 Banner: "Only say yes to family!" Also shows the family code, QR and share button.
 
 **Already have an account (E1):** if the device is already in another family, skip the
 nickname/picture steps: "We know you! You're already Ninong Jun in the Santos–Reyes Clan."
-Choose your role in this family ("Join as their Ninong" / "I'm just a Tito here").
+Choose your roles in this family ("Join as their Ninong" / "I'm just a Tito here"); same
+several-roles rule as A2.
 
 **New phone:** "I've played before" → a **host** types the family code + host password →
 all their families come back. Hosts can set or change the password in their profile (`/me`).

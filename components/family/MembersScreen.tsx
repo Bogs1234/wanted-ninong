@@ -10,7 +10,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/ui/Sheet";
 import { friendlyError } from "@/lib/errors";
-import { ROLE_INFO, ROLES } from "@/lib/roles";
+import { ROLE_INFO, ROLES, rolesLabel } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
 import { FamilyNav } from "./FamilyNav";
 import { useMembership } from "./MemberGate";
@@ -100,6 +100,8 @@ export function MembersScreen() {
         {members.data &&
           list.length > 1 &&
           ROLES.map((role) => {
+            // Grouped by main role (a Ninong + Relative is under Ninongs); the line under the
+            // name shows all their roles.
             const group = list.filter((m) => m.role === role);
             if (!group.length) return null;
             return (
@@ -118,7 +120,11 @@ export function MembersScreen() {
                             {m.user_id === userId && <span className="font-bold text-muted"> (you)</span>}
                           </div>
                           <div className="text-[13px] font-bold text-muted">
-                            {m.is_host ? "Game host" : ROLE_INFO[m.role].label}
+                            {m.is_host
+                              ? m.roles.length > 1
+                                ? `Game host · ${rolesLabel(m.roles)}`
+                                : "Game host"
+                              : rolesLabel(m.roles)}
                             {m.pictureHidden && " · picture hidden"}
                           </div>
                         </div>

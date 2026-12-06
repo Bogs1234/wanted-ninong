@@ -8,6 +8,7 @@ import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { timeAgo } from "@/lib/dates";
+import { isSpotterRole } from "@/lib/roles";
 import { joinNames } from "@/lib/status";
 import { useMembership } from "./MemberGate";
 import { useLinks, useMembers, useSightingPhotos, useSightings } from "./useFamilyData";
@@ -52,7 +53,7 @@ export function SentScreen() {
   if (members.isPending || links.isPending || sightings.isPending) return <LoadingScreen />;
 
   const home = `/f/${fid}`;
-  const backLabel = me.role === "relative" ? "Back to Lookout" : me.role === "inaanak" ? "Back to Watch List" : "Back home";
+  const backLabel = isSpotterRole(me.role) ? "Back to Lookout" : me.role === "inaanak" ? "Back to Watch List" : "Back home";
   if (!s)
     return (
       <MessageScreen

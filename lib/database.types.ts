@@ -123,14 +123,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"family_id": string,"is_host": boolean,"nickname": string,"picture_hidden": boolean,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"],"user_id": string
+                    "created_at": string,"family_id": string,"is_host": boolean,"nickname": string,"picture_hidden": boolean,"role": Database["public"]['Enums']["member_role"],"roles": (Database["public"]['Enums']["member_role"])[],"status": Database["public"]['Enums']["member_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"family_id": string,"is_host"?: boolean,"nickname": string,"picture_hidden"?: boolean,"role": Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id": string
+                    "created_at"?: string,"family_id": string,"is_host"?: boolean,"nickname": string,"picture_hidden"?: boolean,"role"?: never,"roles": (Database["public"]['Enums']["member_role"])[],"status"?: Database["public"]['Enums']["member_status"],"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"family_id"?: string,"is_host"?: boolean,"nickname"?: string,"picture_hidden"?: boolean,"role"?: Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id"?: string
+                    "created_at"?: string,"family_id"?: string,"is_host"?: boolean,"nickname"?: string,"picture_hidden"?: boolean,"role"?: never,"roles"?: (Database["public"]['Enums']["member_role"])[],"status"?: Database["public"]['Enums']["member_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -367,7 +367,7 @@ isOneToOne: false
 { Args: { "other": string }; Returns: boolean
                            },
 "create_family":
-{ Args: { "family_name": string,"my_nickname": string,"my_role": Database["public"]['Enums']["member_role"] }; Returns: string
+{ Args: { "family_name": string,"my_nickname": string,"my_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: string
                            },
 "dismiss_reports":
 { Args: { "sid": string }; Returns: undefined
@@ -393,7 +393,7 @@ isOneToOne: false
 { Args: { "fid": string }; Returns: boolean
                            },
 "join_family":
-{ Args: { "code": string,"my_nickname": string,"my_role": Database["public"]['Enums']["member_role"] }; Returns: string
+{ Args: { "code": string,"my_nickname": string,"my_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: string
                            },
 "leave_family":
 { Args: { "fid": string }; Returns: undefined
@@ -403,16 +403,19 @@ isOneToOne: false
                            },
 "my_families":
 { Args: Record<PropertyKey, never>; Returns: {
-              "family_id": string,"family_name": string,"is_host": boolean,"join_requests": number,"joined_at": string,"kid_names": (string)[],"new_sightings": number,"nickname": string,"ninong_count": number,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"]
+              "family_id": string,"family_name": string,"is_host": boolean,"join_requests": number,"joined_at": string,"kid_names": (string)[],"new_sightings": number,"nickname": string,"ninong_count": number,"role": Database["public"]['Enums']["member_role"],"roles": (Database["public"]['Enums']["member_role"])[],"status": Database["public"]['Enums']["member_status"]
             }[]
                            },
 "my_membership":
 { Args: { "fid": string }; Returns: {
-              "family_id": string,"family_name": string,"host_nickname": string,"is_host": boolean,"nickname": string,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"]
+              "family_id": string,"family_name": string,"host_nickname": string,"is_host": boolean,"nickname": string,"role": Database["public"]['Enums']["member_role"],"roles": (Database["public"]['Enums']["member_role"])[],"status": Database["public"]['Enums']["member_status"]
             }[]
                            },
 "new_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"normalize_roles":
+{ Args: { "rs": (Database["public"]['Enums']["member_role"])[] }; Returns: (Database["public"]['Enums']["member_role"])[]
                            },
 "post_sighting":
 { Args: { "fid": string,"ninong": string,"note_text"?: string,"place": string,"spotter_lat"?: number,"spotter_lng"?: number }; Returns: string
@@ -469,7 +472,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "catch_status": "looking"|"huli_sent"|"surrendered","link_status": "requested"|"accepted"|"declined","member_role": "inaanak"|"relative"|"ninong","member_status": "pending"|"approved"|"declined"|"removed"
+            "catch_status": "looking"|"huli_sent"|"surrendered","link_status": "requested"|"accepted"|"declined","member_role": "inaanak"|"relative"|"ninong"|"friend","member_status": "pending"|"approved"|"declined"|"removed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -589,7 +592,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "catch_status": ["looking", "huli_sent", "surrendered"],"link_status": ["requested", "accepted", "declined"],"member_role": ["inaanak", "relative", "ninong"],"member_status": ["pending", "approved", "declined", "removed"]
+            "catch_status": ["looking", "huli_sent", "surrendered"],"link_status": ["requested", "accepted", "declined"],"member_role": ["inaanak", "relative", "ninong", "friend"],"member_status": ["pending", "approved", "declined", "removed"]
           }
         }
 } as const

@@ -34,7 +34,7 @@ export function CreateFlow() {
 
   const [step, setStep] = useState<Step>("name");
   const [familyName, setFamilyName] = useState("");
-  const [role, setRole] = useState<Role | null>(null);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [nickname, setNickname] = useState("");
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [password, setPassword] = useState("");
@@ -61,7 +61,7 @@ export function CreateFlow() {
   const needsPassword = !hasHostPassword(session.data) && !passwordSaved;
 
   async function create() {
-    if (!role || !choice || !uid) return;
+    if (!roles.length || !choice || !uid) return;
     setBusy(true);
     setError(null);
     if (needsPassword) {
@@ -79,7 +79,7 @@ export function CreateFlow() {
       const { data: fid, error: e } = await createClient().rpc("create_family", {
         family_name: familyName.trim(),
         my_nickname: nickname.trim(),
-        my_role: role,
+        my_roles: roles,
       });
       if (e) throw e;
       router.replace(`/f/${fid}/approve`);
@@ -92,13 +92,13 @@ export function CreateFlow() {
   if (step === "role")
     return (
       <RoleStep
-        role={role}
+        roles={roles}
         nickname={nickname}
-        onRole={setRole}
+        onRoles={setRoles}
         onNickname={setNickname}
         onBack={() => setStep("name")}
         onNext={() => setStep("picture")}
-        subtitle="You’re the host, and you can play too! How will you play?"
+        subtitle="You’re the host, and you can play too! Pick all that fit."
       />
     );
 

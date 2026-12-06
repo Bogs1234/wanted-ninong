@@ -3,6 +3,7 @@
 import { AlignLeft, Bell, Camera, Eye, House, Plus, Search, Shield, User, Users } from "lucide-react";
 import { BottomNav, type NavItem } from "@/components/ui/BottomNav";
 import { BadgeBagIcon } from "@/components/ui/icons";
+import { isSpotterRole } from "@/lib/roles";
 import { useMembership } from "./MemberGate";
 
 type Four = [NavItem, NavItem, NavItem, NavItem];
@@ -34,7 +35,7 @@ export function FamilyNav({ active }: { active?: string }) {
     );
   }
 
-  if (me.role === "relative") {
+  if (isSpotterRole(me.role)) {
     const items: Four = [
       { href: f, label: "Lookout", icon: Eye },
       { href: `${f}/sightings`, label: "Sightings", icon: AlignLeft },

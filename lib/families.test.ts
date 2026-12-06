@@ -7,6 +7,7 @@ describe("roleLine", () => {
   it("ninong lists his kids with &", () => {
     expect(roleLine({ ...base, role: "ninong", kid_names: ["Mika", "Paolo", "Bea"] })).toBe("Ninong of Mika, Paolo & Bea");
     expect(roleLine({ ...base, role: "ninong", kid_names: [] })).toBe("Ninong");
+    expect(roleLine({ ...base, role: "friend" })).toBe("Spotter");
   });
   it("host spotter", () => {
     expect(roleLine({ ...base, is_host: true })).toBe("Host · Spotter");

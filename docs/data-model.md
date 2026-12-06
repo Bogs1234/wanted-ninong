@@ -8,7 +8,7 @@ The real schema is `supabase/migrations/0001_init.sql`. This page explains it.
 |---|---|---|
 | `profiles` | person (= Supabase auth user) | `avatar_kind` photo/buddy, `avatar_path`, `buddy`, `santa_hat` |
 | `families` | family game | `name`, `invite_code` (6 chars), `host_id`, `ends_at` (Jan 6) |
-| `memberships` | person in a family | `role` inaanak/relative/ninong, `is_host`, `nickname`, `status` pending/approved/declined/removed, `picture_hidden` (host hid their photo in this family only, `0007`) |
+| `memberships` | person in a family | `roles` (list of inaanak/ninong/relative/friend; an inaanak is always alone; kept sorted in that order, `0011`), `role` = main role = `roles[1]` (worked out by the database, never written), `is_host`, `nickname`, `status` pending/approved/declined/removed, `picture_hidden` (host hid their photo in this family only, `0007`) |
 | `godchild_links` | ninong + inaanak pair in a family | `status` requested/accepted/declined, `catch_status` looking/huli_sent/surrendered, timestamps |
 | `sightings` | photo post | `family_id`, `ninong_id`, `spotter_id`, `photo_path`, `place_name`, `note`, `hidden` |
 | `reactions` | person + sighting + kind | `kind` huli/haha |
@@ -66,9 +66,9 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | Function | Who | Does |
 |---|---|---|
 | `family_preview(code)` | anyone signed in | name, host nickname, players count for A1 |
-| `my_membership(fid)` | anyone signed in | your OWN membership there (status, role, is_host, nickname) + family name + host nickname; empty if you never joined. Used by the waiting screen and the `/f/[fid]` gate (`0002`) |
-| `create_family(name, nickname, role)` | new host | creates family + approved host membership |
-| `join_family(code, nickname, role)` | anyone signed in | pending membership |
+| `my_membership(fid)` | anyone signed in | your OWN membership there (status, role, roles, is_host, nickname) + family name + host nickname; empty if you never joined. Used by the waiting screen and the `/f/[fid]` gate (`0002`) |
+| `create_family(name, nickname, roles[])` | new host | creates family + approved host membership; roles go through `normalize_roles` (`NO_ROLE`, `INAANAK_ALONE`) (`0011`) |
+| `join_family(code, nickname, roles[])` | anyone signed in | pending membership; same role rules as `create_family` (`0011`) |
 | `review_member(fid, user, approve)` | host | approve/decline |
 | `regenerate_invite_code(fid)` | host | new code (old links stop working) |
 | `request_ninong(fid, ninong, inaanak?)` | inaanak, or host for a kid | creates a *requested* link |
@@ -86,12 +86,12 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `push_take_due(at)` | service role only | claims due outbox rows; drops rows that no longer make sense (`0005`) |
 | `remove_member(fid, member)` | host | sets an approved/pending member to *removed* in this family only; never the host (`0007`) |
 | `remove_member_picture(fid, member)`, `restore_member_picture(fid, member)` | host | hides/shows that person's photo **in this family only** (`memberships.picture_hidden`); their profile and other families are unchanged (`0007`) |
-| `my_families()` | signed in | your OWN approved + waiting families for the switcher (E2) and E1: name, status, role, is_host, nickname; only when approved: `kid_names` (ninong: accepted inaanaks), `ninong_count` (inaanak), `new_sightings` (visible posts with a photo, not yours, since `family_visits.seen_at`, else last 24h); `join_requests` only for the host. Waiting rows carry no names or counts (`0006`) |
+| `my_families()` | signed in | your OWN approved + waiting families for the switcher (E2) and E1: name, status, role, roles, is_host, nickname; only when approved: `kid_names` (ninong: accepted inaanaks), `ninong_count` (inaanak), `new_sightings` (visible posts with a photo, not yours, since `family_visits.seen_at`, else last 24h); `join_requests` only for the host. Waiting rows carry no names or counts (`0006`) |
 | `mark_family_seen(fid)` | approved member | sets your `family_visits.seen_at`; quiet no-op for pending/outsiders. Called by `MemberGate` on entering and leaving a family (`0006`) |
 | `set_off_duty(is_off)` | signed in | "Off duty muna" (D3): upserts your `ninong_settings` row; it is per person, so it applies in every family (`0006`) |
 
 Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOWN`,
-`NO_RECENT_SIGHTING`. Map them to friendly messages, for example:
+`NO_RECENT_SIGHTING`, `NO_ROLE`, `INAANAK_ALONE`. Map them to friendly messages, for example:
 - OFF_DUTY → "Ninong is off duty muna. Try again later!"
 - SAFE_PLACE → "This is one of Ninong's safe places. Let him rest!"
 - SLOW_DOWN → "Whoa, that's a lot of sightings! Try again in a bit."

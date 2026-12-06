@@ -6,7 +6,7 @@ import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
 import { Avatar } from "@/components/ui/Avatar";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen } from "@/components/ui/Screen";
-import { ROLE_INFO } from "@/lib/roles";
+import { isSpotterRole, ROLE_INFO } from "@/lib/roles";
 import { helpedCatchCount } from "@/lib/sightings";
 import { FamilyNav } from "./FamilyNav";
 import { HostTools } from "./HostTools";
@@ -15,7 +15,7 @@ import { useMembership } from "./MemberGate";
 import { avatarOf, useLinks, useMembers, useSightings } from "./useFamilyData";
 import { useNow } from "./useNow";
 
-/** C1 Relative "Lookout list" (design/screens/Spotter.dc.html). */
+/** C1 Relative / Friend "Lookout list" (design/screens/Spotter.dc.html). */
 export function SpotterHome() {
   const { fid, userId, me } = useMembership();
   const members = useMembers(fid);
@@ -48,7 +48,7 @@ export function SpotterHome() {
           <div className="min-w-0">
             <h1 className="font-display text-[26px] leading-[1.05] font-extrabold break-words">Hi, {me.nickname}!</h1>
             <div className="flex min-w-0 items-center gap-1 text-[14px] font-bold text-mint">
-              <span className="shrink-0">{me.role === "relative" ? "Spotter" : ROLE_INFO[me.role].label} ·</span>
+              <span className="shrink-0">{isSpotterRole(me.role) ? "Spotter" : ROLE_INFO[me.role].label} ·</span>
               <FamilySwitchButton
                 fid={fid}
                 name={me.family_name}
