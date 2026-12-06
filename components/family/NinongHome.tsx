@@ -10,8 +10,10 @@ import type { CatchStatus } from "@/lib/status";
 import { caughtCount, joinNames } from "@/lib/status";
 import { FamilyNav } from "./FamilyNav";
 import { HostTools } from "./HostTools";
+import { LookoutList, lookoutRows, SnapCard } from "./LookoutList";
 import { useMembership } from "./MemberGate";
 import { avatarOf, useLinks, useMembers, useSightings } from "./useFamilyData";
+import { useNow } from "./useNow";
 
 const KID_STATUS: Record<CatchStatus, { pill: string; note: string; cls: string }> = {
   surrendered: { pill: "Caught you", note: "Aguinaldo given", cls: "bg-caught-bg text-caught-fg" },
@@ -25,6 +27,7 @@ export function NinongHome() {
   const members = useMembers(fid);
   const links = useLinks(fid);
   const sightings = useSightings(fid);
+  const now = useNow();
 
   if (members.isPending || links.isPending) return <LoadingScreen />;
 
@@ -33,6 +36,7 @@ export function NinongHome() {
   const accepted = mine.filter((l) => l.status === "accepted");
   const asking = mine.filter((l) => l.status === "requested").map((l) => byId.get(l.inaanak_id)!);
   const { caught, total } = caughtCount(mine);
+  const lookout = lookoutRows(members.data ?? [], links.data ?? [], sightings.data, userId, now);
 
   // Newest "Huli ka!" first. D2 opens from here.
   const huli = accepted
@@ -146,6 +150,16 @@ export function NinongHome() {
             );
           })}
         </ul>
+
+        {/* A ninong can also spot the OTHER ninongs here, like a relative (C1/C2). Never himself. */}
+        {lookout.length > 0 && (
+          <>
+            <div className="mt-3">
+              <SnapCard fid={fid} title="See another ninong? Snap him!" sub="Help his inaanaks catch him" />
+            </div>
+            <LookoutList fid={fid} rows={lookout} title="Other ninongs to look out for" />
+          </>
+        )}
 
         <div className="mt-auto flex flex-col gap-3 pt-3">
           <HostTools />

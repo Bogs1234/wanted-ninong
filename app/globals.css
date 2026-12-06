@@ -71,7 +71,7 @@
   /* Bottom sheet and its dimmed background. */
   --animate-sheet: sheet-up 380ms var(--ease-out-soft) both;
   --animate-fade: fade-in 240ms ease-out both;
-  /* Toast bubbles up. */
+  /* Toast drops in from the top. */
   --animate-toast: toast-in 320ms var(--ease-bounce) both;
   /* Current tab icon hops once. */
   --animate-hop: hop 520ms var(--ease-bounce) both;
@@ -145,7 +145,7 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateY(16px) scale(0.9);
+      transform: translateY(-16px) scale(0.9);
     }
     to {
       opacity: 1;

@@ -73,7 +73,7 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `regenerate_invite_code(fid)` | host | new code (old links stop working) |
 | `request_ninong(fid, ninong, inaanak?)` | inaanak, or host for a kid | creates a *requested* link |
 | `answer_challenge(fid, accept, inaanaks?)` | ninong | accept/decline requests |
-| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | member | checks: link accepted, not off duty, ≤10/hour, then (only if lat/lng given) ≤10 location checks/hour and not in a safe place; returns id, or **NULL inside a safe place** (not raised, so the counted check is kept; the app shows the SAFE_PLACE message) (`0007`) |
+| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | any approved member, any role (a ninong spots the *other* ninongs); never yourself (`you cannot spot yourself`) | checks: link accepted, not off duty, ≤10/hour, then (only if lat/lng given) ≤10 location checks/hour and not in a safe place; returns id, or **NULL inside a safe place** (not raised, so the counted check is kept; the app shows the SAFE_PLACE message) (`0007`) |
 | `add_safe_place(label, lat, lng, radius?)` | approved ninong who is not an inaanak anywhere (`NINONGS_ONLY`) | saves a safe place for yourself, rounded to ~100 m; max 3 (`TOO_MANY_PLACES`) (`0007`) |
 | `remove_safe_place(pid)` | owner | deletes one of your safe places (`0007`) |
 | `set_sighting_photo(sid, path)` | spotter | attaches the uploaded photo |
@@ -117,6 +117,16 @@ Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOW
   only, no policies). Wrong code and wrong password show the same message. Never creates an
   account. Everyone else (kids and other grown-ups) opens the family link again and the host
   approves them again.
+
+## Ninongs as spotters (Dec 6)
+
+A ninong can also spot the other ninongs in his family (`docs/spec.md` §6). **No migration was
+needed**: none of the posting steps checks the role. `post_sighting` only needs an approved
+member and refuses `ninong = auth.uid()`; the `sightings/{fid}/{sid}.jpg` upload policy and
+`set_sighting_photo` only check that you are that post's spotter; `reactions` only check
+membership. Everything stays scoped to one family. The app keeps him out of his own ninong
+chips and lookout list (`spottableNinongs(..., me)`), so the only path to "spot yourself" is a
+crafted call, which the server rejects.
 
 ## Photo upload flow
 

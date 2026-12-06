@@ -1,20 +1,18 @@
 "use client";
 
-import { Bell, Camera } from "lucide-react";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
 import { Avatar } from "@/components/ui/Avatar";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen } from "@/components/ui/Screen";
-import { StatusPill } from "@/components/ui/StatusPill";
 import { ROLE_INFO } from "@/lib/roles";
-import { helpedCatchCount, lookingLine } from "@/lib/sightings";
-import { posterStatus } from "@/lib/status";
+import { helpedCatchCount } from "@/lib/sightings";
 import { FamilyNav } from "./FamilyNav";
 import { HostTools } from "./HostTools";
+import { LookoutList, lookoutRows, SnapCard } from "./LookoutList";
 import { useMembership } from "./MemberGate";
-import { spottableNinongs } from "./ReportScreen";
-import { avatarOf, latestByNinong, useLinks, useMembers, useSightings } from "./useFamilyData";
+import { avatarOf, useLinks, useMembers, useSightings } from "./useFamilyData";
 import { useNow } from "./useNow";
 
 /** C1 Relative "Lookout list" (design/screens/Spotter.dc.html). */
@@ -31,22 +29,9 @@ export function SpotterHome() {
   const byId = new Map(all.map((m) => [m.user_id, m]));
   const myself = byId.get(userId);
   const allLinks = (links.data ?? []).filter((l) => byId.has(l.inaanak_id));
-  const latest = latestByNinong(sightings.data);
   const mySightings = (sightings.data ?? []).filter((s) => s.spotter_id === userId).map((s) => s.id);
   const helped = helpedCatchCount(allLinks, mySightings);
-
-  const rows = spottableNinongs(all, allLinks, userId).map((n) => {
-    const his = allLinks.filter((l) => l.ninong_id === n.user_id && l.status === "accepted");
-    const status = posterStatus(his, latest.get(n.user_id)?.created_at ?? null, now);
-    const line = lookingLine(
-      his.map((l) => ({ name: byId.get(l.inaanak_id)!.nickname, caught: l.catch_status === "surrendered" })),
-    );
-    return { n, status, line };
-  });
-  // Spotted first (go now!), then wanted, then caught.
-  const order = { spotted: 0, wanted: 1, caught: 2 } as const;
-  rows.sort((a, b) => order[a.status] - order[b.status]);
-  const stillWanted = rows.filter((r) => r.status !== "caught").length;
+  const rows = lookoutRows(all, allLinks, sightings.data, userId, now);
 
   return (
     <main className="flex min-h-dvh flex-1 flex-col">
@@ -100,47 +85,14 @@ export function SpotterHome() {
       </header>
 
       <div className="flex flex-1 flex-col gap-3 px-5 pt-4 pb-6">
-        <Link
-          href={`/f/${fid}/report`}
-          className="flex items-center gap-3.5 rounded-[22px] bg-red p-4 text-white shadow-btn-red active:translate-y-[3px] active:shadow-none"
-        >
-          <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-white text-red">
-            <Camera size={28} strokeWidth={2.2} aria-hidden />
-          </span>
-          <span>
-            <span className="block font-display text-[21px] leading-[1.1] font-extrabold">See a ninong? Snap him!</span>
-            <span className="block text-[13px] font-bold text-[#FFE3E3]">His inaanaks will know right away</span>
-          </span>
-        </Link>
+        <SnapCard fid={fid} title="See a ninong? Snap him!" sub="His inaanaks will know right away" />
 
-        <div className="mt-1 flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-[20px] font-extrabold text-red-dark">Ninongs to look out for</h2>
-          {rows.length > 0 && <span className="shrink-0 text-[13px] font-bold text-muted">{stillWanted} wanted</span>}
-        </div>
-
-        {rows.length === 0 ? (
+        <LookoutList fid={fid} rows={rows} />
+        {rows.length === 0 && (
           <div className="rounded-[18px] border-2 border-line bg-white px-4 py-5 text-center">
             <div className="font-display text-[19px] font-extrabold">No ninongs to look for yet</div>
             <p className="mt-1 text-[15px] text-muted">They show up here once a ninong accepts the kids’ challenge.</p>
           </div>
-        ) : (
-          <ul className="stagger flex flex-col gap-3">
-            {rows.map(({ n, status, line }) => (
-              <li key={n.user_id}>
-                <Link
-                  href={`/f/${fid}/wanted/${n.user_id}`}
-                  className="flex items-center gap-3 rounded-[18px] border-2 border-line bg-white px-3 py-2.5"
-                >
-                  <Avatar {...avatarOf(n)} size={48} frame="plain" />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-display text-[17px] leading-[1.1] font-extrabold">{n.nickname}</div>
-                    <div className="text-[12px] font-bold text-muted">{line}</div>
-                  </div>
-                  <StatusPill status={status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
         )}
 
         <div className="mt-auto flex flex-col gap-3 pt-3">

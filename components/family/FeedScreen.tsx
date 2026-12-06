@@ -158,7 +158,8 @@ export function FeedScreen() {
                     : "Nobody has spotted a ninong yet."
                 : `${filter ? "Nobody has spotted him yet." : "Nobody has spotted a ninong yet."} Be the first!`}
             </p>
-            {!isNinong && (
+            {/* A ninong can snap the other ninongs too, never himself. */}
+            {filter !== userId && (!isNinong || chips.some((n) => n.user_id !== userId)) && (
               <Button
                 href={`/f/${fid}/report${filter ? `?ninong=${filter}` : ""}`}
                 size="md"

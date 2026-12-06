@@ -23,7 +23,7 @@ after which the family's game is archived.
 | Host | The grown-up who created the family. Approves who joins. Any role + host powers. |
 | Inaanak (Hunter) | A child looking for their ninongs. |
 | Relative (Spotter) | Any family member who helps by spotting ninongs. |
-| Ninong (Wanted) | A godfather who accepted the challenge. |
+| Ninong (Wanted) | A godfather who accepted the challenge. He is also a spotter for the *other* ninongs in that family (never himself). |
 | Sighting | A photo + place name + note about one ninong, posted to one family. |
 | Huli ka | An inaanak's "caught you!" sent to a ninong after a sighting. |
 | Surrender | The ninong accepting he's caught by a specific inaanak. |
@@ -109,6 +109,11 @@ Inaanaks can also post sightings (same screen as spotters).
   - Rate limit: max 10 sightings per spotter per hour per family.
 - **C3 Sighting sent:** wreath with check, "Mika, Paolo and Bea just got the news", preview
   card, buttons to feed / lookout.
+- **Ninongs spot too** (decided Dec 6, replaces "he doesn't post sightings"): a ninong uses the
+  same C2/C3 screens to snap the **other** ninongs in his family, with the same off-duty,
+  safe-place and rate-limit checks. He is a grown-up, so the one-time location check applies.
+  He never appears in his own ninong chips or lookout list, and the server refuses a post of
+  himself. No separate role: every ninong gets this automatically.
 
 ## 7. Ninong flow (D1–D3, E3)
 
@@ -118,11 +123,14 @@ Inaanaks can also post sightings (same screen as spotters).
     *accepted* when the ninong accepts. Only accepted links show on watch lists.
 - **E3 Ninong home:** family switcher, "1 of your 3 inaanaks here caught you" progress bar,
   latest Huli ka alert, list of his inaanaks with status: *Caught you* / *Huli ka!*
-  (waiting) / *Still looking*.
+  (waiting) / *Still looking*. Below that, when there are other ninongs in the game here: the
+  red **See another ninong? Snap him!** card (opens C2) and **Other ninongs to look out for**
+  (same rows as C1, each opens that ninong's B2 poster). His own ninong side comes first.
 - **Ninong sightings:** the ninong nav has a **Sightings** tab that opens the same B3 family
   feed (all ninongs, filter chips). On a post of himself he gets **Not me! Remove this photo**
-  (same as D2) instead of *Report*, and can't tap *Huli ka!* on it. He doesn't post
-  sightings. (Decided Dec 6.)
+  (same as D2) instead of *Report*, and can't tap *Huli ka!* on it. On posts of other ninongs
+  he reacts and reports like anyone else, and can **snap other ninongs** (see §6, "Ninongs spot
+  too").
 - **D2 Huli ka alert:** family tag, "Paolo and Bea found you", the sighting photo + place.
   **Surrender to Paolo and Bea** (surrenders to every inaanak with a pending huli) or
   **Not me! Remove this photo** (hides the sighting). Hiding a post, by the ninong or the

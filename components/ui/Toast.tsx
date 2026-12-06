@@ -11,7 +11,7 @@ export function showToast(text: string) {
 }
 const ToastContext = createContext<ToastApi | null>(null);
 
-/** One short message at a time, above the bottom nav. Read out by screen readers. */
+/** One short message at a time, top right just under the lights. Read out by screen readers. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [text, setText] = useState<string | null>(null);
   const [n, setN] = useState(0);
@@ -43,9 +43,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-5">
+      <div
+        aria-live="polite"
+        role="status"
+        className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+44px)] right-0 z-[60] flex justify-end pr-4 pl-16"
+      >
         {text && (
-          <div key={n} className="max-w-[440px] animate-toast rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white shadow-lg">
+          <div key={n} className="max-w-[340px] animate-toast rounded-2xl bg-ink px-4 py-3 text-left text-[14px] font-bold text-white shadow-lg">
             {text}
           </div>
         )}

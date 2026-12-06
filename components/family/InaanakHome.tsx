@@ -45,7 +45,9 @@ export function InaanakHome() {
   const latest = latestByNinong(sightings.data);
   const { caught, total } = caughtCount(mine);
   const countdown = christmasCountdown(now);
-  const helpers = (members.data ?? []).filter((m) => m.user_id !== userId && m.role !== "ninong").length;
+  // Everyone who can spot my ninongs: relatives, other kids, and ninongs who aren't mine.
+  const myNinongs = new Set(accepted.map((l) => l.ninong_id));
+  const helpers = (members.data ?? []).filter((m) => m.user_id !== userId && !myNinongs.has(m.user_id)).length;
 
   return (
     <main className="flex min-h-dvh flex-1 flex-col">
