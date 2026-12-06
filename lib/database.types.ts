@@ -107,6 +107,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"host_sign_in_tries": {
+                  Row: {
+                    "at": string,"code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"code": string
+                  }
+                  Update: {
+                    "at"?: string,"code"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"memberships": {
                   Row: {
                     "created_at": string,"family_id": string,"is_host": boolean,"nickname": string,"picture_hidden": boolean,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"],"user_id": string
@@ -368,6 +382,9 @@ isOneToOne: false
                            },
 "hide_sighting":
 { Args: { "sid": string }; Returns: undefined
+                           },
+"host_sign_in_name":
+{ Args: { "code": string }; Returns: string
                            },
 "is_host":
 { Args: { "fid": string }; Returns: boolean

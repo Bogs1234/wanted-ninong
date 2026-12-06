@@ -49,22 +49,6 @@ export function newsBadges(f: Pick<MyFamily, "status" | "new_sightings" | "join_
 /** A person is treated as a kid if they are an inaanak in any family (even while waiting). */
 export const isKid = (fams: Pick<MyFamily, "role">[]) => fams.some((f) => f.role === "inaanak");
 
-/** Philippine mobile number in E.164 without "+": "0917 123 4567" / "9171234567" / "+63917..." -> "639171234567". */
-export function phPhone(raw: string): string | null {
-  let d = raw.replace(/\D/g, "");
-  if (d.startsWith("63")) d = d.slice(2);
-  else if (d.startsWith("0")) d = d.slice(1);
-  return /^9\d{9}$/.test(d) ? `63${d}` : null;
-}
-
-/** "639171234567" -> "+63 917 ••• 4567" (never show the whole number on screen). */
-export function maskPhone(e164: string): string {
-  const d = e164.replace(/\D/g, "");
-  if (d.length < 7) return "your number";
-  const local = d.startsWith("63") ? d.slice(2) : d;
-  return `+63 ${local.slice(0, 3)} ••• ${local.slice(-4)}`;
-}
-
 const LAST_KEY = "wn:last-family";
 export const rememberFamily = (fid: string) => {
   try {

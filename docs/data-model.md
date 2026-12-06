@@ -102,16 +102,21 @@ Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOW
 - **Photos of me (D3)** is a plain query: `sightings` where `ninong_id = me` and `hidden = false`.
   RLS already limits it to families where he is approved. **Remove** calls `hide_sighting`.
   A family he has left is not listed (he can't read it any more).
-- **Recovery phone** lives only in Supabase Auth (`auth.users.phone`), never in our tables, and
-  is never shown to the family. `/me` → `auth.updateUser({ phone })` → SMS code →
-  `verifyOtp({ type: 'phone_change' })`. This needs `auth.sms.enable_confirmations = true`
-  (set in `supabase/config.jsonc`; **set it on the hosted project too**): with it off,
-  Supabase saves the number with no code at all. Grown-ups only: the card is hidden for anyone
-  who is an inaanak in any family (kids are let back in by the host; confirmed Dec 6: kids stay
-  phone-free). This is a UI rule;
-  the database can't tell a kid's account apart.
-- **New phone** (`/restore`): `signInWithOtp({ phone, shouldCreateUser: false })` →
-  `verifyOtp({ type: 'sms' })`. An unknown number never creates an account.
+- **Host password** (`0008`, replaces the recovery phone; no phone numbers or SMS anywhere).
+  Supabase Auth needs a login name next to a password, so the host's account gets a made-up
+  one, `h-<16 random hex>@hosts.wanted-ninong.invalid` (`lib/hostLogin.ts`): never shown, never
+  mailed, and `.invalid` can never receive mail. Set at the end of "Start a family game", or on
+  `/me` (hosts only): `auth.updateUser({ email: <login name>, password })`, later
+  `updateUser({ password })`. Same account, so every family stays. Kept only in Supabase Auth,
+  never in our tables, never shown to the family. Needs **Confirm email off**
+  (`auth.email.enable_confirmations = false`; **set it on the hosted project too**), otherwise
+  the login name waits for a mail that never comes. Minimum password length 8 (config + hosted).
+- **New phone** (`/restore`): family code → `host_sign_in_name(code)` (anon + signed in) returns
+  that family's host login name if the host set a password, else null → `signInWithPassword`.
+  Max 10 lookups per code per hour (`TOO_MANY_TRIES`, table `host_sign_in_tries`: code + time
+  only, no policies). Wrong code and wrong password show the same message. Never creates an
+  account. Everyone else (kids and other grown-ups) opens the family link again and the host
+  approves them again.
 
 ## Photo upload flow
 

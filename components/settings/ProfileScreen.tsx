@@ -9,14 +9,13 @@ import { usePicturePrefill } from "@/components/join/usePicturePrefill";
 import { Button } from "@/components/ui/Button";
 import { LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { friendlyError } from "@/lib/errors";
-import { isKid } from "@/lib/families";
 import { savePicture, type PictureChoice } from "@/lib/picture";
-import { KidRecoveryNote, PhoneCard } from "./PhoneCard";
+import { HostPasswordCard, RecoveryNote } from "./HostPasswordCard";
 import { useBackHref } from "./useBackHref";
 
 /**
  * /me: change picture, Christmas buddy and Santa hat (one picture in every family), and, for
- * grown-ups only, add a phone number for recovery. Reuses A3 (design/screens/Profile.dc.html).
+ * hosts only, set or change the host password. Reuses A3 (design/screens/Profile.dc.html).
  */
 export function ProfileScreen() {
   const router = useRouter();
@@ -86,7 +85,7 @@ export function ProfileScreen() {
       busy={busy}
       error={error}
     >
-      {isKid(families) ? <KidRecoveryNote /> : <PhoneCard />}
+      {families.some((f) => f.is_host && f.status === "approved") ? <HostPasswordCard /> : <RecoveryNote />}
     </PictureStep>
   );
 }

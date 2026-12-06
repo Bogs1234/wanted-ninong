@@ -3,7 +3,6 @@
 import { Bell, Camera } from "lucide-react";
 import Link from "next/link";
 import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
-import { PhonePrompt } from "@/components/settings/PhonePrompt";
 import { Avatar } from "@/components/ui/Avatar";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen } from "@/components/ui/Screen";
@@ -145,7 +144,6 @@ export function SpotterHome() {
         )}
 
         <div className="mt-auto flex flex-col gap-3 pt-3">
-          <PhonePrompt fid={fid} />
           <HostTools />
         </div>
       </div>

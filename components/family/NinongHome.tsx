@@ -2,7 +2,6 @@
 
 import { Bell, ChevronRight, Megaphone } from "lucide-react";
 import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
-import { PhonePrompt } from "@/components/settings/PhonePrompt";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { Lights } from "@/components/ui/Lights";
@@ -149,7 +148,6 @@ export function NinongHome() {
         </ul>
 
         <div className="mt-auto flex flex-col gap-3 pt-3">
-          <PhonePrompt fid={fid} />
           <HostTools />
         </div>
       </div>

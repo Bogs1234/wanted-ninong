@@ -3,9 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { PasswordField } from "@/components/settings/PasswordField";
+import { setHostPassword } from "@/components/settings/hostPassword";
 import { Button } from "@/components/ui/Button";
 import { BackButton, CreamScreen, LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { friendlyError } from "@/lib/errors";
+import { hasHostPassword, HOST_PASSWORD_MIN, passwordError, passwordOk } from "@/lib/hostLogin";
 import { savePicture, type PictureChoice } from "@/lib/picture";
 import { FAMILY_NAME_MAX, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
@@ -14,12 +17,13 @@ import { PictureStep } from "./PictureStep";
 import { RoleStep } from "./RoleStep";
 import { usePicturePrefill } from "./usePicturePrefill";
 
-type Step = "name" | "role" | "picture";
+type Step = "name" | "role" | "picture" | "password";
 
 /**
- * Host creates a family: family name -> who are you (A2) -> picture (A3) -> A4 approvals.
- * No design exists for the name step; it follows the Role screen layout.
- * No phone number needed (decided Dec 6): the host is signed in anonymously.
+ * Host creates a family: family name -> who are you (A2) -> picture (A3) -> host password -> A4.
+ * No design exists for the name and password steps; they follow the Role screen layout.
+ * No phone number (decided Dec 6). The host password brings their families back on a new phone
+ * (family code + password); a host who already has one skips that step.
  */
 export function CreateFlow() {
   const router = useRouter();
@@ -33,6 +37,8 @@ export function CreateFlow() {
   const [role, setRole] = useState<Role | null>(null);
   const [nickname, setNickname] = useState("");
   const [picture, setPicture] = useState<PictureChoice | null>(null);
+  const [password, setPassword] = useState("");
+  const [passwordSaved, setPasswordSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,11 +58,22 @@ export function CreateFlow() {
 
   const nameOk = familyName.trim().length >= 2;
   const choice = picture ?? prefill.data?.choice;
+  const needsPassword = !hasHostPassword(session.data) && !passwordSaved;
 
   async function create() {
     if (!role || !choice || !uid) return;
     setBusy(true);
     setError(null);
+    if (needsPassword) {
+      try {
+        await setHostPassword(password);
+        setPasswordSaved(true);
+      } catch (e) {
+        setError(passwordError(e));
+        setBusy(false);
+        return;
+      }
+    }
     try {
       await savePicture(uid, choice);
       const { data: fid, error: e } = await createClient().rpc("create_family", {
@@ -94,13 +111,51 @@ export function CreateFlow() {
         existingPhotoUrl={prefill.data?.photoUrl ?? null}
         onChange={setPicture}
         onBack={() => setStep("role")}
-        onSubmit={create}
-        submitLabel="Start our family game"
+        onSubmit={needsPassword ? () => setStep("password") : create}
+        submitLabel={needsPassword ? "Next" : "Start our family game"}
         busy={busy}
-        error={error}
+        error={needsPassword ? null : error}
       />
     );
   }
+
+  if (step === "password")
+    return (
+      <CreamScreen>
+        <div className="mt-[46px] flex items-center gap-2.5">
+          <BackButton onClick={() => setStep("picture")} />
+          <h1 className="font-display text-[30px] leading-[1.05] font-extrabold text-red-dark">Your host password</h1>
+        </div>
+        <p className="mt-1.5 text-[15px] text-muted">
+          Got a new phone later? Type your family code and this password, and all your families come back.
+        </p>
+
+        <form
+          className="mt-6 flex flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (passwordOk(password) && !busy) create();
+          }}
+        >
+          <PasswordField
+            label="Pick a password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            hint={`At least ${HOST_PASSWORD_MIN} letters or numbers. Write it down somewhere safe. Your family never sees it.`}
+          />
+          {error && (
+            <p className="mt-3 text-center text-[14px] font-bold text-red" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex-1" />
+          <Button type="submit" className="mt-6" fullWidth disabled={!passwordOk(password) || busy}>
+            {busy ? "One moment..." : "Start our family game"}
+          </Button>
+        </form>
+      </CreamScreen>
+    );
 
   return (
     <CreamScreen>

@@ -209,7 +209,8 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    // Host passwords (0008): at least 8. Set the same on the hosted project.
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -258,6 +259,10 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
+      // MUST stay off (hosted: Authentication > Sign In / Providers > Email > "Confirm email" off).
+      // Host passwords (0008) use a made-up login name on a `.invalid` domain that can never get mail;
+      // with this on, the login name would wait forever for a confirmation and the host could not
+      // sign in on a new phone.
       "enable_confirmations": false,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
@@ -303,35 +308,14 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": true,
+      // Off: no phone numbers or SMS anywhere (decided Dec 6; hosts use a password instead, 0008).
+      "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      // On: adding a recovery phone (/me) needs the SMS code, so nobody can put someone else's
-      // number on their account. Off would save the number without any code.
-      "enable_confirmations": true,
+      "enable_confirmations": false,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
-
-      // Use pre-defined map of phone number to OTP for testing.
-      // Keys are the phone number with country code and without the + prefix.
-      // Local dev only: fake numbers, no SMS is sent.
-      "test_otp": {
-        "639170000001": "123456",
-        "639170000002": "123456"
-      },
-
-      // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-      // Local: enabled with dummy values only so the test_otp numbers above work (they never send an SMS).
-      // The hosted project gets its real SMS provider in the Supabase dashboard.
-      "twilio": {
-        "enabled": true,
-        "account_sid": "local-dev-dummy",
-        "message_service_sid": "local-dev-dummy",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        // Dummy for local only. NEVER put a real token here: use env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN).
-        "auth_token": "local-dev-dummy"
-      }
+      "max_frequency": "5s"
     },
 
     // Configure logged in session timeouts.

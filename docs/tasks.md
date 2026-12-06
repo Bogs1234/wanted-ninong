@@ -8,8 +8,8 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] Next.js + TypeScript + Tailwind; tokens from `docs/design-tokens.md`; Baloo 2 + Nunito
 - [x] Local Supabase stack; apply `supabase/migrations/0001_init.sql`
 - [ ] Hosted Supabase project (needs your account), then `npx supabase link` + `npx supabase db push`
-- [x] Enable **Anonymous sign-ins** and **Phone** auth (local, `supabase/config.jsonc`, test OTP numbers)
-- [ ] Enable **Anonymous sign-ins** and **Phone** auth + real SMS provider on the hosted project
+- [x] Enable **Anonymous sign-ins** (local, `supabase/config.jsonc`); Phone/SMS off (host password instead, Dec 6)
+- [ ] Hosted project auth: **Anonymous sign-ins** on, **Email** provider on with **Confirm email off**, minimum password length **8**, **Phone** off (no SMS provider needed)
 - [x] Generate types (`lib/database.types.ts`); browser + server Supabase clients
 - [x] PWA: manifest, icons (parol), service worker shell, "Add to Home Screen" tip for iPhone
 - [x] Base components: `Lights`, `Button`, `Card`, `Avatar` (+ `SantaHat`, `BuddyIcon`), `StatusPill`, `BottomNav`
@@ -17,7 +17,7 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [ ] Deploy to Vercel (preview URL to test on phones)
 
 ## Phase 1: Joining (Dec 7–9), screens A1–A4
-- [x] Create family (host): name → code + QR + Web Share "Send to family group chat" (anonymous sign-in, no phone) — `/new`
+- [x] Create family (host): name → code + QR + Web Share "Send to family group chat" (anonymous sign-in, no phone; host password as the last step since Dec 6) — `/new`
 - [x] `/join/[code]`: anonymous sign-in, `family_preview` (A1)
 - [x] Role + nickname (A2)
 - [x] Add your picture (A3): selfie / gallery / buddy, Santa hat toggle, `lib/images.ts` (512px square, re-encode), upload to `avatars` (camera + gallery still to try on a real phone)
@@ -64,10 +64,18 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] Family switcher sheet (E2) with news badges ("N want to join" for hosts, "N new sightings" since your last visit, migration `0006`); header switcher on every home; `/families` page (ninong "Families" tab, waiting screen link); "Join another family with a code" opens a code box
 - [x] Join another family as an existing user (E1): skip nickname/picture, pick role here (role chips + name prefilled from your other family, editable; the design's "Ninong of Andrea and Lucas" card is left out: no links exist before joining)
 - [x] Hiding rules (D3): Off duty muna toggle (`set_off_duty`), Photos of me (across your approved families) with Remove (asks first → `hide_sighting`). Safe places card left for Phase 7
-- [x] Profile screen (`/me`, from the switcher sheet or the spotter "Me" tab): change picture / buddy / Santa hat; add phone number for recovery (grown-ups only: hidden for anyone who is an inaanak in any family; SMS code required, `sms.enable_confirmations = true`); one-time "Keep your account safe" card on spotter/ninong homes
-- [x] "I've played before" → phone OTP restore on a new phone (`/restore`, never creates an account)
-- [x] **Check (local):** `e2e6.mjs privacy` (44 checks: switcher/badges/Photos of me only show your own families, pending and outsiders get nothing, hidden posts drop out, off duty in every family) + `e2e6.mjs phone` (12 checks with the `test_otp` numbers); every screen at 390px in the browser; `e2e5`, `e2e3 privacy` + `catching` still pass
-- [ ] **Check:** real SMS on the hosted project (needs an SMS provider) and E1/E2 on two real phones
+- [x] Profile screen (`/me`, from the switcher sheet or the spotter "Me" tab): change picture / buddy / Santa hat; ~~add phone number for recovery~~ (replaced Dec 6: hosts set/change their host password here, see "Host password" below)
+- [x] "I've played before" on a new phone (`/restore`, never creates an account): ~~phone OTP~~ family code + host password since Dec 6
+- [x] **Check (local):** `e2e6.mjs privacy` (44 checks: switcher/badges/Photos of me only show your own families, pending and outsiders get nothing, hidden posts drop out, off duty in every family); every screen at 390px in the browser; `e2e5`, `e2e3 privacy` + `catching` still pass
+- [ ] **Check:** E1/E2 on two real phones
+
+## Host password instead of phone/SMS (Dec 6)
+- [x] Migration `0008`: `host_sign_in_name(code)` (family code → host login name, max 10 lookups per code per hour) + `host_sign_in_tries`
+- [x] "Start a family game" ends with "Your host password" (≥ 8 characters; skipped if the host already has one); `/me` shows "Host password" (set/change) for hosts, "New phone? open your family's link" for everyone else
+- [x] `/restore`: family code + host password → all families back; wrong code and wrong password get the same friendly message
+- [x] Removed: recovery phone card, "Keep your account safe" prompt, phone sign-in, SMS config + test numbers
+- [x] **Check (local):** supabase-js script (13 checks: password saved at once, 7-char refused, lookup null before a password, code any case, same account + families back, wrong password refused, unknown/junk code null, 11th lookup refused, tries table unreadable, SMS sign-in off); create → password → restore with wrong + right password at 390px in the browser
+- [ ] **Check:** on the hosted project, a new host password works on a second real phone (needs Confirm email off there)
 
 ## Phase 7: Polish (Dec 20–24)
 - [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)

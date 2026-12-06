@@ -34,9 +34,11 @@ One person = one account, and can be in **many families with a different role in
 ## 3. Joining (screens A1–A4)
 
 **Create a family (host).** Name the family → get an invite link, a 6-character code
-(e.g. `PAROL7`, no confusable letters) and a QR code. No phone number needed: the host is
-signed in anonymously like everyone else. (Decided Dec 6; adding a phone for recovery is
-optional, see "New phone" below.)
+(e.g. `PAROL7`, no confusable letters) and a QR code. No phone number or email: the host
+starts signed in anonymously like everyone else, and as the last step picks a **host
+password** (at least 8 characters), used only to get back in on a new phone (see "New
+phone" below). A host who already has one (hosting a second family) skips that step.
+(Decided Dec 6.)
 "Send to family group chat" uses the Web Share API (Messenger, Viber, etc.).
 
 **Join from a link (everyone else), A1 → A2 → A3:**
@@ -59,9 +61,10 @@ Banner: "Only say yes to family!" Also shows the family code, QR and share butto
 nickname/picture steps: "We know you! You're already Ninong Jun in the Santos–Reyes Clan."
 Choose your role in this family ("Join as their Ninong" / "I'm just a Tito here").
 
-**New phone:** "I've played before" → phone OTP → all families come back. Prompt every
-user (not kids) to add a phone number once they're approved, so their account is safe.
-Kids' accounts are recovered by the host re-approving them.
+**New phone:** "I've played before" → a **host** types the family code + host password →
+all their families come back. Hosts can set or change the password in their profile (`/me`).
+No phone numbers or SMS anywhere (decided Dec 6). Everyone else, kids and other grown-ups,
+opens the family link again and the host approves them again.
 
 ## 4. Profile pictures
 

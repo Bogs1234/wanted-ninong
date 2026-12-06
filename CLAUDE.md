@@ -29,7 +29,7 @@ and its `.dc.html` file. Match the design closely: copy, colours, spacing and ic
   installable **PWA**. Mobile-first: design width 390px, must also look fine on desktop
   (centre the phone-width column, max-width 480px).
 - **Tailwind CSS**, configured with the tokens in `docs/design-tokens.md`.
-- **Supabase**: Postgres + Row Level Security, Auth (anonymous sign-in + phone OTP),
+- **Supabase**: Postgres + Row Level Security, Auth (anonymous sign-in + host password; no phone/SMS),
   Storage (private buckets), Realtime (sightings feed), Edge Functions (push).
 - **Web Push** for notifications (VAPID keys, service worker). iPhone users must add the
   app to the Home Screen first (iOS 16.4+); show a friendly "Add to Home Screen" tip.
@@ -81,7 +81,8 @@ public/manifest.webmanifest, public/sw.js
 4. **A ninong is only on a watch list after he accepts.** He can go off duty, hide any
    sighting of himself, and leave any family.
 5. **Kids give no personal data.** Kids only enter a nickname and choose a photo or a
-   Christmas buddy. No email, phone or birthday for anyone except a host's phone number.
+   Christmas buddy. No email, phone or birthday for anyone. Only a host picks a password
+   (for a new phone); nobody else has one.
 6. **Only approved members see anything.** A pending member sees only the "waiting for
    the host" screen.
 7. All writes that change game state go through the SQL functions in the migration

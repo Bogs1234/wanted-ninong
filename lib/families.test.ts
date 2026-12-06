@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ampersandNames, cleanCode, isKid, maskPhone, newsBadges, phPhone, roleLine } from "./families";
+import { ampersandNames, cleanCode, isKid, newsBadges, roleLine } from "./families";
 
 const base = { status: "approved" as const, role: "relative" as const, is_host: false, kid_names: null, ninong_count: null };
 
@@ -43,15 +43,5 @@ describe("helpers", () => {
   it("isKid: any inaanak membership", () => {
     expect(isKid([{ role: "ninong" }, { role: "inaanak" }])).toBe(true);
     expect(isKid([{ role: "relative" }])).toBe(false);
-  });
-  it("phPhone accepts local and international forms", () => {
-    expect(phPhone("0917 000 0001")).toBe("639170000001");
-    expect(phPhone("+63 917-000-0001")).toBe("639170000001");
-    expect(phPhone("9170000001")).toBe("639170000001");
-    expect(phPhone("12345")).toBeNull();
-    expect(phPhone("0817 000 0001")).toBeNull();
-  });
-  it("maskPhone hides the middle", () => {
-    expect(maskPhone("639170000001")).toBe("+63 917 ••• 0001");
   });
 });
