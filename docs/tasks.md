@@ -15,7 +15,7 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] PWA: manifest, icons (parol), service worker shell, "Add to Home Screen" tip for iPhone
 - [x] Base components: `Lights`, `Button`, `Card`, `Avatar` (+ `SantaHat`, `BuddyIcon`), `StatusPill`, `BottomNav`
 - [x] `/dev` component gallery (hidden on the production site)
-- [ ] Deploy to Vercel (preview URL to test on phones)
+- [x] Deploy to Vercel: https://wanted-ninong.vercel.app (from GitHub `main`, auto-deploys on push; env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Checked Dec 6: anonymous sign-in, `family_preview`, table reads all OK on hosted
 
 ## Phase 1: Joining (Dec 7–9), screens A1–A4
 - [x] Create family (host): name → code + QR + Web Share "Send to family group chat" (anonymous sign-in, no phone; host password as the last step since Dec 6) — `/new`
