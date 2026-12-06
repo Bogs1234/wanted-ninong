@@ -1,0 +1,81 @@
+# Build plan
+
+Target: **live for Simbang Gabi, Dec 16**; polish until Noche Buena (Dec 24).
+Work top to bottom, one slice per Claude Code session. Each slice: database → functions
+→ UI matching the screenshot → test on a real phone → tick the boxes.
+
+## Phase 0: Setup (Dec 7)
+- [x] Next.js + TypeScript + Tailwind; tokens from `docs/design-tokens.md`; Baloo 2 + Nunito
+- [x] Local Supabase stack; apply `supabase/migrations/0001_init.sql`
+- [ ] Hosted Supabase project (needs your account), then `npx supabase link` + `npx supabase db push`
+- [x] Enable **Anonymous sign-ins** and **Phone** auth (local, `supabase/config.jsonc`, test OTP numbers)
+- [ ] Enable **Anonymous sign-ins** and **Phone** auth + real SMS provider on the hosted project
+- [x] Generate types (`lib/database.types.ts`); browser + server Supabase clients
+- [x] PWA: manifest, icons (parol), service worker shell, "Add to Home Screen" tip for iPhone
+- [x] Base components: `Lights`, `Button`, `Card`, `Avatar` (+ `SantaHat`, `BuddyIcon`), `StatusPill`, `BottomNav`
+- [x] `/dev` component gallery (hidden on the production site)
+- [ ] Deploy to Vercel (preview URL to test on phones)
+
+## Phase 1: Joining (Dec 7–9), screens A1–A4
+- [x] Create family (host): name → code + QR + Web Share "Send to family group chat" (anonymous sign-in, no phone) — `/new`
+- [x] `/join/[code]`: anonymous sign-in, `family_preview` (A1)
+- [x] Role + nickname (A2)
+- [x] Add your picture (A3): selfie / gallery / buddy, Santa hat toggle, `lib/images.ts` (512px square, re-encode), upload to `avatars` (camera + gallery still to try on a real phone)
+- [x] "Waiting for the host" screen; realtime switch to home when approved (migration `0002`: `my_membership`, memberships in realtime)
+- [x] Host approvals (A4) with `review_member`; regenerate code
+- [x] **Check:** outsider link with wrong code shows a friendly error
+- [ ] **Check:** a second phone can join (needs the Vercel link)
+
+## Phase 2: Ninongs and watch lists (Dec 9–11), B1, B2, D1, E3
+- [x] Inaanak: "Who are your ninongs?" picker → `request_ninong` (host can do it for small kids) — shown on the inaanak home until they pick, then `/f/[fid]/ninongs`; host: `/f/[fid]/kids` (no design: simple checklist, default not yet confirmed)
+- [x] Ninong: Accept the challenge (D1) → `answer_challenge` with exactly the kids on screen; "Not this year" asks first
+- [x] Inaanak home "My Ninongs" (B1) with derived status + counters + Christmas countdown (Asia/Manila)
+- [x] Wanted poster (B2) with "Who has caught him?" chips (Huli ka button stays off with a hint until Phase 4)
+- [x] Ninong home (E3) with per-inaanak status and progress
+- [x] Role-based home at `/f/[familyId]` (relative: simple stand-in until C1) + bottom nav; tabs from later phases show "coming soon"
+- [x] **Check:** tested at 390px in the browser + supabase-js script (live updates, outsider/pending/kid-for-kid blocked); real phone still to try
+
+## Phase 3: Sightings (Dec 11–13), C1–C3, B3
+- [x] Spotter lookout list (C1) — "helped catch" = ninongs surrendered from a Huli ka on one of your sightings
+- [x] Snap a sighting (C2): ninong chips, camera/gallery, `lib/images.ts` (1280px), place name, note → `post_sighting` → upload → `set_sighting_photo` (if the photo fails, the post is deleted; camera still to try on a real phone)
+- [x] Friendly messages for `OFF_DUTY`, `SLOW_DOWN`
+- [x] Sighting sent (C3) — `/f/[fid]/report/sent?s=<id>`
+- [x] Sightings feed (B3): signed URLs (30 min), filter chips, reactions, realtime inserts (via the family channel in `MemberGate`). Ninong reply posts + Reply button left out for now (decided Dec 6)
+- [x] Report a post → host sees reports in A4 (preset reasons, no free text); host can **Hide post** (pulled in from Phase 7) or keep it (`dismiss_reports`, migration `0003`)
+- [x] Migration `0003`: sighting photos follow the post's visibility (hidden = only that ninong + host), uploads only to your own new post, ninong who left can't be posted
+- [x] **Check:** 390px in the browser + supabase-js script (`e2e3.mjs privacy`: 40 checks for outsider / pending / off duty / not accepted / left / hidden / reports / rate limit; uploaded photo is 1280px JPEG with no EXIF/GPS)
+
+## Phase 4: Catching (Dec 13–15), B2 button, D2, B4
+- [x] "Huli ka, Ninong!" → `send_huli` (disabled with hint when no recent sighting)
+- [x] Ninong alert (D2): photo, who found him, **Surrender** → `surrender`; **Not me** → `hide_sighting` (also undoes a Huli ka sent from that post, `0004`)
+- [x] Caught! (B4) celebration with confetti (reduced-motion safe)
+- [x] **Check:** two inaanaks, one ninong: poster only turns Caught after both are surrendered to (Jun with 3 kids: stayed "1 of 3" after a partial surrender, Caught at 3 of 3; `e2e3.mjs catching`: 15 checks)
+
+## Phase 5: Notifications (Dec 15–16)
+- [x] VAPID keys; subscribe after the user taps "Turn on alerts" (never on page load) — Alerts screen for every role (bell on inaanak/spotter homes, tab for ninongs) + on the waiting screen; iPhone outside the Home Screen gets the "Add to Home Screen" tip instead; blocked/unsupported states
+- [x] `supabase/functions/push`: send to recipients per `docs/spec.md` §9; quiet hours 10 PM–7 AM Asia/Manila (outbox + 7 AM `pg_cron` flush; hidden/undone alerts dropped)
+- [x] Database webhooks for sightings, godchild_links, memberships (migration `0005`, `pg_net` triggers; sighting alert fires when the photo is attached)
+- [x] **Check (local):** supabase-js script `e2e5.mjs` (78 checks: recipients per event, two families never mix, pending/removed/outsider get nothing, quiet hours queue + 7 AM send + drops, VAPID-signed encrypted requests, subscription RLS + endpoint check); "Turn on alerts" tested at 390px
+- [ ] **Check:** Android Chrome + iPhone (installed to Home Screen) both receive alerts (needs the hosted project + Vercel link)
+
+**Launch to your own family on Dec 16.**
+
+## Phase 6: Many families + hiding rules (Dec 16–20), D3, E1, E2
+- [x] Family switcher sheet (E2) with news badges ("N want to join" for hosts, "N new sightings" since your last visit, migration `0006`); header switcher on every home; `/families` page (ninong "Families" tab, waiting screen link); "Join another family with a code" opens a code box
+- [x] Join another family as an existing user (E1): skip nickname/picture, pick role here (role chips + name prefilled from your other family, editable; the design's "Ninong of Andrea and Lucas" card is left out: no links exist before joining)
+- [x] Hiding rules (D3): Off duty muna toggle (`set_off_duty`), Photos of me (across your approved families) with Remove (asks first → `hide_sighting`). Safe places card left for Phase 7
+- [x] Profile screen (`/me`, from the switcher sheet or the spotter "Me" tab): change picture / buddy / Santa hat; add phone number for recovery (grown-ups only: hidden for anyone who is an inaanak in any family; SMS code required, `sms.enable_confirmations = true`); one-time "Keep your account safe" card on spotter/ninong homes
+- [x] "I've played before" → phone OTP restore on a new phone (`/restore`, never creates an account)
+- [x] **Check (local):** `e2e6.mjs privacy` (44 checks: switcher/badges/Photos of me only show your own families, pending and outsiders get nothing, hidden posts drop out, off duty in every family) + `e2e6.mjs phone` (12 checks with the `test_otp` numbers); every screen at 390px in the browser; `e2e5`, `e2e3 privacy` + `catching` still pass
+- [ ] **Check:** real SMS on the hosted project (needs an SMS provider) and E1/E2 on two real phones
+
+## Phase 7: Polish (Dec 20–24)
+- [ ] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time
+- [ ] Empty states (no ninongs yet, no sightings yet) with friendly copy
+- [ ] Loading skeletons, offline message, error toasts
+- [ ] Accessibility pass: contrast, focus rings, labels, 44px targets
+- [ ] Host tools: remove member, remove picture, hide post
+
+## After the season
+- [ ] Scheduled job: 14 days after `ends_at`, delete sighting photos; archive family
+- [ ] Season recap screen ("You caught 4 ninongs!")

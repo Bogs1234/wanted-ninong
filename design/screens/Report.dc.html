@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report a Sighting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+input,textarea,button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 4px">
+    <a href="Spotter.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 2px solid #F1DCC4; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1B17" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></a>
+    <h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px; color: #8E1B1B">Ninong spotted!</h1>
+    <div style="width: 44px"></div>
+  </div>
+
+  <div style="flex: 1; padding: 8px 20px 0; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+    <section>
+      <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px">1. Who did you see?</div>
+      <div style="display: flex; gap: 10px">
+        <sc-for list="{{ ninongs }}" as="n" hint-placeholder-count="4">
+          <button onClick="{{ n.pick }}" aria-pressed="{{ n.pressed }}" style="flex: 1; border: 3px solid {{ n.ring }}; background: {{ n.bg }}; border-radius: 18px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <span style="width: 44px; height: 44px; border-radius: 22px; background: {{ n.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px">{{ n.initial }}</span>
+            <span style="font-size: 12px; font-weight: 800; color: #2B1B17">{{ n.short }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px">2. Snap a photo</div>
+      <button style="width: 100%; height: 124px; border-radius: 20px; border: 3px dashed #C62828; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <span style="width: 60px; height: 60px; border-radius: 30px; background: #C62828; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></span>
+        <span style="font-weight: 800; font-size: 15px; color: #2B1B17">Tap to take a photo</span>
+        <span style="font-size: 12px; font-weight: 700; color: #6B5A52">or choose from gallery</span>
+      </button>
+      <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; background: #FFE9A8; color: #5C4300; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 40 40" style="flex: none"><polygon points="20,3 24.5,14 36,14 27,21.5 30.5,34 20,26.5 9.5,34 13,21.5 4,14 15.5,14" fill="#B26A00"></polygon></svg>
+        Only Ninong in the photo, please. No strangers!
+      </div>
+    </section>
+
+    <section>
+      <label for="place" style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px">3. Where did you see him?</label>
+      <div style="display: flex; align-items: center; gap: 10px; height: 52px; border-radius: 16px; border: 2px solid #17603A; background: #FFFFFF; padding: 0 14px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17603A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <input id="place" value="SM North EDSA, Quezon City" style="flex: 1; min-width: 0; border: 0; outline: none; font-size: 16px; font-weight: 700; color: #2B1B17; background: transparent">
+      </div>
+      <div style="margin-top: 6px; font-size: 12px; font-weight: 700; color: #6B5A52">We only show the place name, never a map pin.</div>
+    </section>
+
+    <section>
+      <label for="note" style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px">4. What is he doing? <span style="font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: #6B5A52">(optional)</span></label>
+      <textarea id="note" rows="2" placeholder="Hiding behind the ref again!" style="width: 100%; box-sizing: border-box; border-radius: 16px; border: 2px solid #F1DCC4; background: #FFFFFF; padding: 10px 14px; font-size: 15px; font-weight: 600; color: #2B1B17; resize: none"></textarea>
+    </section>
+  </div>
+
+  <div style="padding: 12px 20px 26px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #17603A">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Only Santos–Reyes Clan can see this
+    </div>
+    <a href="Posted.dc.html" style="height: 60px; border-radius: 20px; background: #C62828; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; box-shadow: 0 5px 0 #8E1B1B">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>Send Sighting!</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { who: 'J' }; }
+  renderVals() {
+    const ns = [
+      { initial: 'J', short: 'Jun', avatarBg: '#C62828' },
+      { initial: 'R', short: 'Rey', avatarBg: '#17603A' },
+      { initial: 'B', short: 'Boy', avatarBg: '#B26A00' },
+      { initial: 'C', short: 'Carlo', avatarBg: '#5B3B8C' }
+    ];
+    return {
+      ninongs: ns.map((n) => {
+        const on = this.state.who === n.initial;
+        return { ...n, pressed: on ? 'true' : 'false', ring: on ? '#C62828' : '#F1DCC4', bg: on ? '#FDE2E2' : '#FFFFFF', pick: () => this.setState({ who: n.initial }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

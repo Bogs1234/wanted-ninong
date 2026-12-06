@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ninong's hiding rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden">
+  <header style="background: #B26A00; color: #FFFFFF; padding: 0 20px 20px; border-radius: 0 0 28px 28px; position: relative">
+    <svg aria-hidden="true" width="390" height="34" viewBox="0 0 390 34" style="position: absolute; top: 0; left: 0"><path d="M0 4 Q32 22 65 4 T130 4 T195 4 T260 4 T325 4 T390 4" stroke="#7A4900" stroke-width="2.5" fill="none"></path><g><ellipse cx="32" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="97" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse><ellipse cx="162" cy="20" rx="5" ry="7" fill="#2E8A55"></ellipse><ellipse cx="227" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="292" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse><ellipse cx="357" cy="20" rx="5" ry="7" fill="#2E8A55"></ellipse></g></svg>
+    <div style="padding-top: 46px; display: flex; align-items: center; gap: 12px">
+      <a href="NinongHome.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <div>
+        <h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.05">My hiding rules</h1>
+        <div style="font-size: 14px; font-weight: 700; color: #FFF1D6">Works in all 3 of your families</div>
+      </div>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+    <button onClick="{{ toggle }}" aria-pressed="{{ offPressed }}" style="text-align: left; background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <span style="flex: 1">
+        <span style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1; color: #2B1B17">Off duty muna</span>
+        <span style="display: block; font-size: 13px; font-weight: 600; color: #6B5A52">{{ offText }}</span>
+      </span>
+      <span style="width: 56px; height: 32px; border-radius: 16px; background: {{ trackBg }}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: {{ knobSide }}; flex: none">
+        <span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span>
+      </span>
+    </button>
+
+    <section style="background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div>
+        <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">Safe places</div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B5A52">Nobody can post you from these places.</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; background: #D6F0DF; border-radius: 14px; padding: 10px 12px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E4A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"></path><path d="M5 10v10h14V10"></path></svg>
+        <span style="flex: 1; font-weight: 800; font-size: 15px; color: #0E4A2B">My home</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; background: #D6F0DF; border-radius: 14px; padding: 10px 12px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E4A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>
+        <span style="flex: 1; font-weight: 800; font-size: 15px; color: #0E4A2B">My office</span>
+      </div>
+      <button style="height: 44px; border-radius: 14px; border: 2px dashed #17603A; background: #FFFFFF; color: #17603A; font-weight: 800; font-size: 15px">+ Add a safe place</button>
+    </section>
+
+    <section style="background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div>
+        <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">Photos of me</div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B5A52">Don’t like one? Remove it anytime.</div>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 70px; border-radius: 12px; background: #D6F0DF; display: flex; align-items: flex-end; justify-content: center; overflow: hidden"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="26" r="12" fill="#E7B48A"></circle><path d="M16 20 C20 6, 36 4, 42 14 L38 18 Z" fill="#C62828"></path><rect x="14" y="16" width="28" height="6" rx="3" fill="#FFFFFF"></rect><path d="M10 56 C10 40, 46 40, 46 56 Z" fill="#B26A00"></path></svg></div>
+          <button style="height: 36px; border-radius: 10px; border: 2px solid #F1DCC4; background: #FFFFFF; font-weight: 800; font-size: 13px; color: #8E1B1B">Remove</button>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 70px; border-radius: 12px; background: #FFE9A8; display: flex; align-items: flex-end; justify-content: center; overflow: hidden"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="26" r="12" fill="#E7B48A"></circle><path d="M16 20 C20 6, 36 4, 42 14 L38 18 Z" fill="#C62828"></path><rect x="14" y="16" width="28" height="6" rx="3" fill="#FFFFFF"></rect><path d="M10 56 C10 40, 46 40, 46 56 Z" fill="#17603A"></path></svg></div>
+          <button style="height: 36px; border-radius: 10px; border: 2px solid #F1DCC4; background: #FFFFFF; font-weight: 800; font-size: 13px; color: #8E1B1B">Remove</button>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 70px; border-radius: 12px; background: #FDE2E2; display: flex; align-items: flex-end; justify-content: center; overflow: hidden"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="26" r="12" fill="#E7B48A"></circle><path d="M16 20 C20 6, 36 4, 42 14 L38 18 Z" fill="#C62828"></path><rect x="14" y="16" width="28" height="6" rx="3" fill="#FFFFFF"></rect><path d="M10 56 C10 40, 46 40, 46 56 Z" fill="#5B3B8C"></path></svg></div>
+          <button style="height: 36px; border-radius: 10px; border: 2px solid #F1DCC4; background: #FFFFFF; font-weight: 800; font-size: 13px; color: #8E1B1B">Remove</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { off: false }; }
+  renderVals() {
+    const off = this.state.off;
+    return {
+      toggle: () => this.setState({ off: !off }),
+      offPressed: off ? 'true' : 'false',
+      offText: off ? 'You’re hidden. No one can post you right now.' : 'Take a break. Nobody can post you while it’s on.',
+      trackBg: off ? '#17603A' : '#D9CBBE',
+      knobSide: off ? 'flex-end' : 'flex-start'
+    };
+  }
+}
+</script>
+</body>
+</html>

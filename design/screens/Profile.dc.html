@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add your picture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden; position: relative; padding: 0 20px 28px">
+  <svg aria-hidden="true" width="390" height="34" viewBox="0 0 390 34" style="position: absolute; top: 0; left: 0"><path d="M0 4 Q32 22 65 4 T130 4 T195 4 T260 4 T325 4 T390 4" stroke="#17603A" stroke-width="2.5" fill="none"></path><g><ellipse cx="32" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="97" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="162" cy="20" rx="5" ry="7" fill="#17603A"></ellipse><ellipse cx="227" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="292" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="357" cy="20" rx="5" ry="7" fill="#17603A"></ellipse></g></svg>
+
+  <div style="margin-top: 46px; display: flex; align-items: center; gap: 10px">
+    <a href="Role.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 2px solid #F1DCC4; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1B17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.05; color: #8E1B1B">Add your picture</h1>
+  </div>
+  <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #6B5A52">So your family knows it’s you, Mika!</p>
+
+  <div style="margin-top: 22px; align-self: center; position: relative; width: 168px; height: 168px">
+    <div style="width: 168px; height: 168px; border-radius: 84px; border: 6px solid #FFFFFF; box-shadow: 0 0 0 4px #C62828; overflow: hidden; background: {{ previewBg }}; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+      <sc-if value="{{ isPhoto }}" hint-placeholder-val="{{ true }}">
+        <svg role="img" aria-label="Your photo" width="156" height="156" viewBox="0 0 156 156"><rect width="156" height="156" fill="#BFE3CF"></rect><circle cx="78" cy="70" r="34" fill="#C98E62"></circle><path d="M44 62 C44 30, 112 30, 112 62 C104 46, 52 46, 44 62 Z" fill="#2B1B17"></path><circle cx="66" cy="72" r="4" fill="#2B1B17"></circle><circle cx="90" cy="72" r="4" fill="#2B1B17"></circle><path d="M66 86 q12 10 24 0" stroke="#2B1B17" stroke-width="4" fill="none" stroke-linecap="round"></path><path d="M26 156 C26 118, 130 118, 130 156 Z" fill="#C62828"></path></svg>
+      </sc-if>
+      <sc-if value="{{ isBuddy }}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="96" height="96" viewBox="0 0 40 40"><polygon points="20,3 24.5,14 36,14 27,21.5 30.5,34 20,26.5 9.5,34 13,21.5 4,14 15.5,14" fill="#F4B400"></polygon></svg>
+      </sc-if>
+    </div>
+    <sc-if value="{{ hat }}" hint-placeholder-val="{{ true }}">
+      <svg aria-hidden="true" width="110" height="80" viewBox="0 0 46 34" style="position: absolute; top: -34px; left: 82px; transform: rotate(20deg)"><path d="M4 28 C10 8, 26 2, 38 10 L30 26 Z" fill="#C62828"></path><rect x="1" y="24" width="34" height="9" rx="4.5" fill="#FFFFFF"></rect><circle cx="40" cy="10" r="5" fill="#FFFFFF"></circle></svg>
+    </sc-if>
+  </div>
+
+  <div style="margin-top: 22px; display: flex; gap: 10px">
+    <button onClick="{{ usePhoto }}" style="flex: 1; height: 54px; border-radius: 18px; border: 0; background: #C62828; color: #FFFFFF; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Take a selfie</button>
+    <button onClick="{{ usePhoto }}" style="flex: 1; height: 54px; border-radius: 18px; border: 3px solid #C62828; background: #FFFFFF; color: #C62828; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-5-5L5 21"></path></svg>From gallery</button>
+  </div>
+
+  <button onClick="{{ toggleHat }}" aria-pressed="{{ hatPressed }}" style="margin-top: 12px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 16px; padding: 10px 14px; text-align: left">
+    <span style="flex: 1; font-weight: 800; font-size: 15px; color: #2B1B17">Add a Santa hat</span>
+    <span style="width: 52px; height: 30px; border-radius: 15px; background: {{ trackBg }}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: {{ knobSide }}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></span>
+  </button>
+
+  <div style="margin-top: 14px; font-size: 14px; font-weight: 800; color: #6B5A52; text-align: center">or pick a Christmas buddy</div>
+  <div style="margin-top: 8px; display: flex; justify-content: center; gap: 12px">
+    <button onClick="{{ useBuddy }}" aria-label="Star buddy" style="width: 52px; height: 52px; border-radius: 26px; border: 3px solid {{ buddyRing }}; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40"><polygon points="20,3 24.5,14 36,14 27,21.5 30.5,34 20,26.5 9.5,34 13,21.5 4,14 15.5,14" fill="#F4B400"></polygon></svg></button>
+    <button aria-label="Christmas tree buddy" style="width: 52px; height: 52px; border-radius: 26px; border: 2px solid #F1DCC4; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40"><polygon points="20,3 33,20 27,20 36,32 4,32 13,20 7,20" fill="#17603A"></polygon><rect x="17" y="32" width="6" height="6" fill="#8E5A2B"></rect></svg></button>
+    <button aria-label="Gift buddy" style="width: 52px; height: 52px; border-radius: 26px; border: 2px solid #F1DCC4; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40"><rect x="6" y="15" width="28" height="21" rx="3" fill="#C62828"></rect><rect x="17" y="15" width="6" height="21" fill="#F4B400"></rect><rect x="4" y="11" width="32" height="7" rx="2" fill="#8E1B1B"></rect></svg></button>
+    <button aria-label="Bell buddy" style="width: 52px; height: 52px; border-radius: 26px; border: 2px solid #F1DCC4; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40"><path d="M20 6 C11 6, 10 16, 10 22 L6 30 L34 30 L30 22 C30 16, 29 6, 20 6 Z" fill="#F4B400"></path><circle cx="20" cy="33" r="4" fill="#B26A00"></circle></svg></button>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #17603A; margin-bottom: 10px">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    Only your family can see your picture
+  </div>
+  <a href="Approve.dc.html" style="height: 60px; border-radius: 20px; background: #17603A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; box-shadow: 0 5px 0 #0E3F26">Ask to join</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'photo', hat: true }; }
+  renderVals() {
+    const photo = this.state.mode === 'photo';
+    const hat = this.state.hat;
+    return {
+      isPhoto: photo,
+      isBuddy: !photo,
+      previewBg: photo ? '#BFE3CF' : '#FDE2E2',
+      buddyRing: photo ? '#F1DCC4' : '#C62828',
+      hat,
+      hatPressed: hat ? 'true' : 'false',
+      trackBg: hat ? '#17603A' : '#D9CBBE',
+      knobSide: hat ? 'flex-end' : 'flex-start',
+      usePhoto: () => this.setState({ mode: 'photo' }),
+      useBuddy: () => this.setState({ mode: 'buddy' }),
+      toggleHat: () => this.setState({ hat: !hat })
+    };
+  }
+}
+</script>
+</body>
+</html>

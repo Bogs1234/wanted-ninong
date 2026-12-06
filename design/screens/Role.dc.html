@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who are you?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+input,button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden; position: relative; padding: 0 20px 28px">
+  <svg aria-hidden="true" width="390" height="34" viewBox="0 0 390 34" style="position: absolute; top: 0; left: 0"><path d="M0 4 Q32 22 65 4 T130 4 T195 4 T260 4 T325 4 T390 4" stroke="#17603A" stroke-width="2.5" fill="none"></path><g><ellipse cx="32" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="97" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="162" cy="20" rx="5" ry="7" fill="#17603A"></ellipse><ellipse cx="227" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="292" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="357" cy="20" rx="5" ry="7" fill="#17603A"></ellipse></g></svg>
+
+  <h1 style="margin: 52px 0 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; color: #8E1B1B">Who are you?</h1>
+  <p style="margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #6B5A52">Pick one so we know how you’ll play.</p>
+
+  <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3">
+      <button onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; border-radius: 20px; border: 3px solid {{ r.ring }}; background: {{ r.bg }}">
+        <span style="width: 52px; height: 52px; border-radius: 16px; background: {{ r.tile }}; display: flex; align-items: center; justify-content: center; flex: none; color: #FFFFFF; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px">{{ r.mark }}</span>
+        <span style="flex: 1; min-width: 0">
+          <span style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.15; color: #2B1B17">{{ r.title }}</span>
+          <span style="display: block; font-size: 13px; font-weight: 600; color: #6B5A52">{{ r.desc }}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <label for="nick" style="margin-top: 18px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px">What should we call you?</label>
+  <input id="nick" value="Mika" style="margin-top: 6px; height: 52px; border-radius: 16px; border: 2px solid #F1DCC4; background: #FFFFFF; padding: 0 16px; font-size: 17px; font-weight: 700; color: #2B1B17">
+
+  <div style="flex: 1"></div>
+  <a href="Profile.dc.html" style="height: 60px; border-radius: 20px; background: #C62828; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; box-shadow: 0 5px 0 #8E1B1B">Next</a>
+  <div style="margin-top: 10px; text-align: center; font-size: 13px; font-weight: 700; color: #6B5A52">Next, add your picture</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { role: 'inaanak' }; }
+  renderVals() {
+    const roles = [
+      { id: 'inaanak', mark: 'I', tile: '#C62828', title: 'I’m an Inaanak', desc: 'I’m looking for my ninongs!', next: 'Main.dc.html' },
+      { id: 'relative', mark: 'R', tile: '#17603A', title: 'I’m a Relative', desc: 'I’ll help spot ninongs for the kids', next: 'Spotter.dc.html' },
+      { id: 'ninong', mark: 'N', tile: '#B26A00', title: 'I’m a Ninong', desc: 'Uh-oh… the kids are looking for me', next: 'Accept.dc.html' }
+    ];
+    const cur = roles.find((r) => r.id === this.state.role);
+    return {
+      next: cur.next,
+      roles: roles.map((r) => {
+        const on = r.id === this.state.role;
+        return { ...r, pressed: on ? 'true' : 'false', ring: on ? r.tile : '#F1DCC4', bg: on ? '#FFFFFF' : '#FFFBF4', pick: () => this.setState({ role: r.id }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

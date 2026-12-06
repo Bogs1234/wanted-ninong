@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Host approves</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden">
+  <header style="background: #17603A; color: #FFFFFF; padding: 0 20px 20px; border-radius: 0 0 28px 28px; position: relative">
+    <svg aria-hidden="true" width="390" height="34" viewBox="0 0 390 34" style="position: absolute; top: 0; left: 0"><path d="M0 4 Q32 22 65 4 T130 4 T195 4 T260 4 T325 4 T390 4" stroke="#0E3F26" stroke-width="2.5" fill="none"></path><g><ellipse cx="32" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="97" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="162" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse><ellipse cx="227" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="292" cy="20" rx="5" ry="7" fill="#F4B400"></ellipse><ellipse cx="357" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse></g></svg>
+    <div style="padding-top: 46px; font-size: 13px; font-weight: 800; color: #D6F0DF; letter-spacing: 0.06em">YOU’RE THE GAME HOST</div>
+    <h1 style="margin: 2px 0 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.05">Who wants to join?</h1>
+    <div style="font-size: 14px; font-weight: 700; color: #D6F0DF; margin-top: 2px">Santos–Reyes Clan · 48 players</div>
+  </header>
+
+  <div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0">
+    <div style="background: #FFFFFF; border: 2px dashed #C62828; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div>
+          <div style="font-size: 12px; font-weight: 800; color: #6B5A52; letter-spacing: 0.05em">FAMILY CODE</div>
+          <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: 0.14em; color: #C62828; line-height: 1.1">PAROL7</div>
+        </div>
+        <button aria-label="Show QR code" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #F1DCC4; background: #FFF7EA; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2B1B17" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"></path></svg></button>
+      </div>
+      <button style="height: 48px; border-radius: 16px; border: 0; background: #17603A; color: #FFFFFF; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.5 8.5 0 1 1 21 11.5z"></path></svg>Send to family group chat</button>
+    </div>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px">
+      <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; color: #8E1B1B">Waiting for you</div>
+      <div style="font-size: 13px; font-weight: 700; color: #6B5A52">Only say yes to family!</div>
+    </div>
+
+    <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+      <div style="background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 18px; padding: 10px 12px; display: flex; align-items: center; gap: 10px">
+        <div style="width: 44px; height: 44px; border-radius: 22px; background: {{ p.color }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none">{{ p.initial }}</div>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-weight: 800; font-size: 15px">{{ p.name }}</div>
+          <span style="font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: {{ p.tagBg }}; color: {{ p.tagFg }}">{{ p.role }}</span>
+        </div>
+        <sc-if value="{{ p.waiting }}" hint-placeholder-val="{{ true }}">
+          <button aria-label="Say no" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid #F1DCC4; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5A52" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          <button onClick="{{ p.yes }}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #C62828; color: #FFFFFF; font-weight: 800; font-size: 15px">Yes!</button>
+        </sc-if>
+        <sc-if value="{{ p.joined }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 14px; font-weight: 800; color: #17603A">Joined</span>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ok: {} }; }
+  renderVals() {
+    const T = {
+      Inaanak: { tagBg: '#FDE2E2', tagFg: '#8E1B1B' },
+      Relative: { tagBg: '#D6F0DF', tagFg: '#0E4A2B' },
+      Ninong: { tagBg: '#FFE9A8', tagFg: '#5C4300' }
+    };
+    const list = [
+      { id: 1, initial: 'M', color: '#C62828', name: 'Mika', role: 'Inaanak' },
+      { id: 2, initial: 'L', color: '#17603A', name: 'Tita Lorna', role: 'Relative' },
+      { id: 3, initial: 'J', color: '#B26A00', name: 'Ninong Jun', role: 'Ninong' },
+      { id: 4, initial: 'P', color: '#5B3B8C', name: 'Kuya Paolo', role: 'Relative' }
+    ];
+    return {
+      people: list.map((p) => {
+        const done = !!this.state.ok[p.id];
+        return { ...p, ...T[p.role], waiting: !done, joined: done, yes: () => this.setState({ ok: { ...this.state.ok, [p.id]: true } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

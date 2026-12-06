@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from docs/design-tokens.md.
+ * Tailwind's default colour palette is switched off so only brand colours exist
+ * (use bg-red, text-red-dark, border-line ... never bg-red-500).
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-red: #c62828;
+  --color-red-dark: #8e1b1b;
+  --color-green: #17603a;
+  --color-green-dark: #0e3f26;
+  --color-night: #0f3b26;
+  --color-gold: #f4b400;
+  --color-gold-light: #ffe08a;
+  --color-gold-dark: #b26a00;
+  --color-cream: #fff7ea;
+  --color-paper: #fff1d6;
+  --color-line: #f1dcc4;
+  --color-ink: #2b1b17;
+  --color-muted: #6b5a52;
+  --color-mint: #d6f0df;
+  --color-toggle-off: #d9cbbe;
+
+  /* Status pills: background / text */
+  --color-wanted-bg: #fde2e2;
+  --color-wanted-fg: #8e1b1b;
+  --color-spotted-bg: #ffe9a8;
+  --color-spotted-fg: #5c4300;
+  --color-caught-bg: #d6f0df;
+  --color-caught-fg: #0e4a2b;
+
+  /* Avatar fallback colours */
+  --color-avatar-purple: #5b3b8c;
+
+  --font-display: var(--font-baloo), "Baloo 2", system-ui, sans-serif;
+  --font-body: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-sans: var(--font-body);
+
+  --shadow-btn-red: 0 5px 0 #8e1b1b;
+  --shadow-btn-green: 0 5px 0 #0e3f26;
+  --shadow-btn-gold: 0 5px 0 #b26a00;
+  --shadow-fab: 0 6px 14px rgba(142, 27, 27, 0.35);
+
+  /* B4 confetti. Only used with motion-safe: */
+  --animate-confetti: confetti-fall 3.4s linear infinite;
+  @keyframes confetti-fall {
+    0% {
+      transform: translateY(-40px) rotate(0deg);
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100dvh) rotate(540deg);
+      opacity: 0;
+    }
+  }
+}
+
+html {
+  background: var(--color-cream);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}

@@ -1,0 +1,149 @@
+# Data model
+
+The real schema is `supabase/migrations/0001_init.sql`. This page explains it.
+
+## Tables
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `profiles` | person (= Supabase auth user) | `avatar_kind` photo/buddy, `avatar_path`, `buddy`, `santa_hat` |
+| `families` | family game | `name`, `invite_code` (6 chars), `host_id`, `ends_at` (Jan 6) |
+| `memberships` | person in a family | `role` inaanak/relative/ninong, `is_host`, `nickname`, `status` pending/approved/declined/removed |
+| `godchild_links` | ninong + inaanak pair in a family | `status` requested/accepted/declined, `catch_status` looking/huli_sent/surrendered, timestamps |
+| `sightings` | photo post | `family_id`, `ninong_id`, `spotter_id`, `photo_path`, `place_name`, `note`, `hidden` |
+| `reactions` | person + sighting + kind | `kind` huli/haha |
+| `ninong_settings` | ninong | `off_duty` |
+| `safe_places` | safe place (phase 2) | `lat`, `lng`, `radius_m`; only the owner can read |
+| `push_subscriptions` | device | web push endpoint + keys; saved only via `save_push_subscription` (`0005`) |
+| `push_outbox` | alert to one person | `kind`, `family_id`, `ref_id`, `title`/`body`/`url`/`tag`, `send_after`, `sent_at`, `dropped`; service role only (`0005`) |
+| `reports` | report of a post | read by the host |
+| `family_visits` | person + family | `seen_at`: when you last opened that family (switcher "new sighting" badge); owner read only, written by `mark_family_seen` (`0006`) |
+
+```
+profiles 1─* memberships *─1 families
+memberships (ninong) 1─* godchild_links *─1 memberships (inaanak)   [same family]
+families 1─* sightings ; profiles (ninong, spotter) 1─* sightings
+```
+
+**Why nickname lives on memberships:** the same person is "Ninong Jun" in one family and
+"Tito Jun" in another. The **picture** lives on `profiles`, so it is the same everywhere.
+
+**Why catches live on godchild_links:** a ninong is caught *per inaanak*. The poster
+is "Caught" when every accepted link for that ninong in that family is `surrendered`.
+
+## Derived values (compute in queries or views, don't store)
+
+- Poster status for inaanak X and ninong N:
+  `caught` if X's link is `surrendered`; else `spotted` if a visible sighting of N in the
+  last 24h exists; else `wanted`.
+- "Ninongs caught: X of Y" = X's links where `catch_status = 'surrendered'` / all accepted links.
+- Ninong progress "1 of 3 caught you" = his accepted links that are surrendered / all.
+
+## Privacy rules (enforced by RLS)
+
+- `is_member(family)` = you have an **approved** membership. Almost every policy uses it.
+- `shares_family(user)` = you and that person are both approved in at least one family.
+  Used for profiles and profile pictures.
+- Pending members see only their own membership row.
+- Hidden sightings are visible only to that ninong and the host.
+- `safe_places` and `ninong_settings` are readable by their owner only. Safe places are
+  checked inside `post_sighting` using the spotter's location, which is **never stored**.
+- Storage: `avatars/{user_id}/avatar.jpg` readable by people who share a family;
+  `sightings/{family_id}/{sighting_id}.jpg` readable only by people who can see that sighting
+  row (so a hidden post's photo is hidden too), uploadable only by its spotter while it has
+  no photo yet (`0003`).
+  Always read through `createSignedUrl` (short expiry, e.g. 1 hour).
+
+## Functions (call with `supabase.rpc(...)`)
+
+| Function | Who | Does |
+|---|---|---|
+| `family_preview(code)` | anyone signed in | name, host nickname, players count for A1 |
+| `my_membership(fid)` | anyone signed in | your OWN membership there (status, role, is_host, nickname) + family name + host nickname; empty if you never joined. Used by the waiting screen and the `/f/[fid]` gate (`0002`) |
+| `create_family(name, nickname, role)` | new host | creates family + approved host membership |
+| `join_family(code, nickname, role)` | anyone signed in | pending membership |
+| `review_member(fid, user, approve)` | host | approve/decline |
+| `regenerate_invite_code(fid)` | host | new code (old links stop working) |
+| `request_ninong(fid, ninong, inaanak?)` | inaanak, or host for a kid | creates a *requested* link |
+| `answer_challenge(fid, accept, inaanaks?)` | ninong | accept/decline requests |
+| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | member | checks: link accepted, not off duty, not in a safe place, ≤10/hour; returns id |
+| `set_sighting_photo(sid, path)` | spotter | attaches the uploaded photo |
+| `hide_sighting(sid)` | that ninong or host | hides the post; any *huli_sent* that points at it goes back to *looking* (never undoes a surrender) (`0004`) |
+| `dismiss_reports(sid)` | host | clears reports on a post the host keeps (`0003`) |
+| `send_huli(fid, ninong)` | inaanak | caller must be an approved member and the ninong approved here (`0004`); needs a visible sighting in the last 24h; records which post (`huli_sighting`) |
+| `surrender(fid, inaanaks?)` | ninong | surrenders to all (or listed) pending huli |
+| `update_my_nickname`, `leave_family` | member | |
+| `save_push_subscription(endpoint, p256dh, auth)` | signed in | saves this phone's push subscription for the caller; endpoint must be a real browser push service (Google, Mozilla, Apple, Microsoft); a shared phone moves to the new player (`0005`) |
+| `push_take_due(at)` | service role only | claims due outbox rows; drops rows that no longer make sense (`0005`) |
+| `remove_member`, `remove_member_picture` | host | |
+| `my_families()` | signed in | your OWN approved + waiting families for the switcher (E2) and E1: name, status, role, is_host, nickname; only when approved: `kid_names` (ninong: accepted inaanaks), `ninong_count` (inaanak), `new_sightings` (visible posts with a photo, not yours, since `family_visits.seen_at`, else last 24h); `join_requests` only for the host. Waiting rows carry no names or counts (`0006`) |
+| `mark_family_seen(fid)` | approved member | sets your `family_visits.seen_at`; quiet no-op for pending/outsiders. Called by `MemberGate` on entering and leaving a family (`0006`) |
+| `set_off_duty(is_off)` | signed in | "Off duty muna" (D3): upserts your `ninong_settings` row; it is per person, so it applies in every family (`0006`) |
+
+Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOWN`,
+`NO_RECENT_SIGHTING`. Map them to friendly messages, for example:
+- OFF_DUTY → "Ninong is off duty muna. Try again later!"
+- SAFE_PLACE → "This is one of Ninong's safe places. Let him rest!"
+- SLOW_DOWN → "Whoa, that's a lot of sightings! Try again in a bit."
+- NO_RECENT_SIGHTING → "Someone needs to spot him first!"
+
+## Many families, hiding rules, recovery (Phase 6)
+
+- **Photos of me (D3)** is a plain query: `sightings` where `ninong_id = me` and `hidden = false`.
+  RLS already limits it to families where he is approved. **Remove** calls `hide_sighting`.
+  A family he has left is not listed (he can't read it any more).
+- **Recovery phone** lives only in Supabase Auth (`auth.users.phone`), never in our tables, and
+  is never shown to the family. `/me` → `auth.updateUser({ phone })` → SMS code →
+  `verifyOtp({ type: 'phone_change' })`. This needs `auth.sms.enable_confirmations = true`
+  (set in `supabase/config.jsonc`; **set it on the hosted project too**): with it off,
+  Supabase saves the number with no code at all. Grown-ups only: the card is hidden for anyone
+  who is an inaanak in any family (kids are let back in by the host; confirmed Dec 6: kids stay
+  phone-free). This is a UI rule;
+  the database can't tell a kid's account apart.
+- **New phone** (`/restore`): `signInWithOtp({ phone, shouldCreateUser: false })` →
+  `verifyOtp({ type: 'sms' })`. An unknown number never creates an account.
+
+## Photo upload flow
+
+1. Client resizes + re-encodes (`lib/images.ts`): sightings max 1280px, avatars 512px square,
+   JPEG quality 0.82. This strips EXIF/GPS.
+2. Sighting: `post_sighting` → upload to `sightings/{fid}/{sid}.jpg` → `set_sighting_photo`.
+3. Avatar: upload to `avatars/{uid}/avatar.jpg` (upsert) → update `profiles` set
+   `avatar_kind = 'photo', avatar_path = ...`.
+
+## Notifications
+
+Migration `0005_push.sql`. Database webhooks are triggers that `pg_net`-POST
+`{ type, table, record, old_record }` to the `push` Edge Function:
+
+| Trigger | Fires when | Alert | Who gets it |
+|---|---|---|---|
+| `push_sighting_photo` | `sightings.photo_path` goes from null to set, post not hidden (never on insert: C2 inserts before the photo exists) | New sighting | that ninong's accepted inaanaks in that family, minus the spotter |
+| `push_link_request` | `godchild_links` insert with `requested` | Inaanak request | the ninong |
+| `push_link_catch` | `catch_status` looking → huli_sent | Huli ka | the ninong |
+| | `catch_status` huli_sent → surrendered | Surrender | that inaanak |
+| `push_member_join` | `memberships` insert as pending | Join request | the host |
+| `push_member_status` | status → pending (re-join) / pending → approved | Join request / Approved | host / that member |
+
+The function (`supabase/functions/push`; pure rules in `logic.ts`, unit-tested in
+`lib/push.test.ts`) re-reads the rows, picks recipients only among **approved members of that
+one family**, and writes one `push_outbox` row each. Rows go out at once, except in quiet hours
+(10 PM–7 AM Asia/Manila), where `send_after` is 7:00 AM; the `pg_cron` job `push-morning`
+(23:00 UTC) calls the function to send them. `push_take_due` drops a row instead of sending it if
+the person left the family, the post was hidden, the Huli ka was undone or answered, or the
+request was answered. Subscriptions that answer 404/410 are deleted. Payload is
+`{ title (family name), body, url, tag }`: no photos, no coordinates, a typed place name only.
+Text templates are in `docs/spec.md` §9. Outbox rows older than 7 days are deleted.
+
+Config: Vault secrets `push_url` (function URL as the database sees it) and `push_secret`;
+function secrets `PUSH_WEBHOOK_SECRET` (same value), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+`VAPID_SUBJECT`. Without the Vault secrets the triggers do nothing (game actions never fail
+because of alerts). The browser uses the public key from `lib/push-public-key.ts`.
+
+## Tested
+
+The migration was applied to a local Postgres 16 with Supabase-style stubs and a scenario
+run: join → approve → request → accept → off duty blocked → safe place blocked →
+post → outsider sees nothing → huli → surrender (Mika caught, Paolo still looking) →
+hide (kid can't see, ninong can) → storage visible to members only. Run `npx supabase db reset`
+to apply it on the real local Supabase stack.

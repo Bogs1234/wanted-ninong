@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ninong — My inaanaks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF7EA; font-family: 'Nunito', sans-serif; color: #2B1B17; display: flex; flex-direction: column; overflow: hidden">
+  <header style="background: #B26A00; color: #FFFFFF; padding: 0 20px 20px; border-radius: 0 0 28px 28px; position: relative">
+    <svg aria-hidden="true" width="390" height="34" viewBox="0 0 390 34" style="position: absolute; top: 0; left: 0"><path d="M0 4 Q32 22 65 4 T130 4 T195 4 T260 4 T325 4 T390 4" stroke="#7A4900" stroke-width="2.5" fill="none"></path><g><ellipse cx="32" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="97" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse><ellipse cx="162" cy="20" rx="5" ry="7" fill="#2E8A55"></ellipse><ellipse cx="227" cy="20" rx="5" ry="7" fill="#C62828"></ellipse><ellipse cx="292" cy="20" rx="5" ry="7" fill="#FFFFFF"></ellipse><ellipse cx="357" cy="20" rx="5" ry="7" fill="#2E8A55"></ellipse></g></svg>
+    <a href="Families.dc.html" style="margin-top: 44px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.2); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 800; min-height: 44px; box-sizing: border-box">
+      Santos–Reyes Clan
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+      <span style="background: #C62828; border-radius: 999px; padding: 1px 8px; font-size: 12px">+2 families</span>
+    </a>
+    <h1 style="margin: 10px 0 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.05">Hi, Ninong Jun!</h1>
+    <div style="font-size: 15px; font-weight: 700; color: #FFF1D6">1 of your 3 inaanaks here caught you</div>
+    <div style="margin-top: 10px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.25); overflow: hidden">
+      <div style="width: 33%; height: 100%; background: #FFFFFF; border-radius: 6px"></div>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+    <a href="Alert.dc.html" style="background: #C62828; color: #FFFFFF; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 0 #8E1B1B">
+      <span style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+      <span style="flex: 1">
+        <span style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.1">Paolo says “Huli ka!”</span>
+        <span style="display: block; font-size: 13px; font-weight: 700; color: #FFE3E3">Tita Lorna spotted you at SM North EDSA</span>
+      </span>
+    </a>
+
+    <h2 style="margin: 4px 0 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; color: #8E1B1B">My inaanaks here</h2>
+    <sc-for list="{{ kids }}" as="k" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border: 2px solid #F1DCC4; border-radius: 18px; padding: 10px 12px; display: flex; align-items: center; gap: 12px">
+        <div style="width: 46px; height: 46px; border-radius: 23px; background: {{ k.color }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; flex: none">{{ k.initial }}</div>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.1">{{ k.name }}</div>
+          <div style="font-size: 12px; font-weight: 700; color: #6B5A52">{{ k.note }}</div>
+        </div>
+        <span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: {{ k.pillBg }}; color: {{ k.pillFg }}">{{ k.status }}</span>
+      </div>
+    </sc-for>
+  </main>
+
+  <nav aria-label="Main" style="background: #FFFFFF; border-top: 2px solid #F1DCC4; height: 84px; display: flex; align-items: flex-start; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a href="NinongHome.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: #B26A00; min-width: 64px">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+    <a href="Alert.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: #6B5A52; min-width: 64px">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Alerts</a>
+    <a href="NinongSettings.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: #6B5A52; min-width: 64px">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path></svg>Hiding rules</a>
+    <a href="Families.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: #6B5A52; min-width: 64px">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Families</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      'Caught you': { pillBg: '#D6F0DF', pillFg: '#0E4A2B' },
+      'Huli ka!': { pillBg: '#FDE2E2', pillFg: '#8E1B1B' },
+      'Still looking': { pillBg: '#FFE9A8', pillFg: '#5C4300' }
+    };
+    const kids = [
+      { name: 'Mika', initial: 'M', color: '#C62828', status: 'Caught you', note: 'Aguinaldo given' },
+      { name: 'Paolo', initial: 'P', color: '#5B3B8C', status: 'Huli ka!', note: 'Waiting for you to surrender' },
+      { name: 'Bea', initial: 'B', color: '#17603A', status: 'Still looking', note: 'Hasn’t found you yet' }
+    ];
+    return { kids: kids.map((k) => ({ ...k, ...S[k.status] })) };
+  }
+}
+</script>
+</body>
+</html>
