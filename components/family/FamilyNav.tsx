@@ -16,14 +16,22 @@ export function FamilyNav({ active }: { active?: string }) {
   const f = `/f/${fid}`;
 
   if (me.role === "ninong") {
-    const items: [...Four, NavItem] = [
+    // Everyone can snap a sighting, ninongs too (of the other ninongs). Families lives in the
+    // switcher button on the ninong home, so the nav has room for the camera button.
+    const items: Four = [
       { href: f, label: "Home", icon: House },
-      { href: `${f}/sightings`, label: "Sightings", icon: Camera },
+      { href: `${f}/sightings`, label: "Sightings", icon: AlignLeft },
       { href: `${f}/alerts`, label: "Alerts", icon: Bell },
       { href: `/settings/hiding?from=${fid}`, label: "Hiding rules", icon: Shield },
-      { href: `/families?from=${fid}`, label: "Families", icon: Users },
     ];
-    return <BottomNav items={items} active={active ?? f} accent="gold" />;
+    return (
+      <BottomNav
+        items={items}
+        active={active ?? f}
+        accent="gold"
+        action={{ href: `${f}/report`, label: "Snap a sighting", icon: Camera }}
+      />
+    );
   }
 
   if (me.role === "relative") {

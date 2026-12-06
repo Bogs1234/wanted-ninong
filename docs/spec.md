@@ -114,6 +114,10 @@ Inaanaks can also post sightings (same screen as spotters).
   safe-place and rate-limit checks. He is a grown-up, so the one-time location check applies.
   He never appears in his own ninong chips or lookout list, and the server refuses a post of
   himself. No separate role: every ninong gets this automatically.
+- **Everyone can snap** (decided Dec 7): every role has the round red camera button in the
+  middle of the bottom nav, ninongs included, so anyone can help the inaanaks find their
+  ninongs. The ninong nav is Home, Sightings, [camera], Alerts, Hiding rules; his Families
+  switcher is the button on his home screen.
 
 ## 7. Ninong flow (D1–D3, E3)
 
