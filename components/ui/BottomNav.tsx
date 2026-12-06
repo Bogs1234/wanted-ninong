@@ -5,11 +5,21 @@ type Icon = ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?:
 
 export type NavItem = { href: string; label: string; icon: Icon };
 
-type Props = {
-  /** Two tabs on the left, two on the right. */
-  items: [NavItem, NavItem, NavItem, NavItem];
-  /** Big round red button in the middle. Its label is read out, not shown. The ninong nav has none. */
-  action?: NavItem;
+type Four = [NavItem, NavItem, NavItem, NavItem];
+
+type Props = (
+  | {
+      /** Two tabs on the left, two on the right. */
+      items: Four;
+      /** Big round red button in the middle. Its label is read out, not shown. */
+      action?: NavItem;
+    }
+  | {
+      /** Five tabs in a row, no middle button (the ninong nav). */
+      items: [...Four, NavItem];
+      action?: never;
+    }
+) & {
   /** href of the current tab. */
   active?: string;
   /** Colour of the current tab: red (inaanak, relative) or gold (ninong). */
@@ -23,7 +33,7 @@ function Tab({ item, active, accent }: { item: NavItem; active: boolean; accent:
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 min-w-[60px] flex-col items-center gap-0.5 text-[12px] ${
+      className={`flex min-h-11 min-w-[60px] flex-col whitespace-nowrap items-center gap-0.5 text-[12px] ${
         active ? `font-extrabold ${accent === "gold" ? "text-gold-dark" : "text-red"}` : "font-bold text-muted"
       }`}
     >
@@ -53,8 +63,9 @@ export function BottomNav({ items, action, active, accent = "red", className = "
           <ActionIcon size={30} strokeWidth={2.6} aria-hidden />
         </Link>
       )}
-      <Tab item={items[2]} active={active === items[2].href} accent={accent} />
-      <Tab item={items[3]} active={active === items[3].href} accent={accent} />
+      {items.slice(2).map((item) => (
+        <Tab key={item.href} item={item} active={active === item.href} accent={accent} />
+      ))}
     </nav>
   );
 }

@@ -119,6 +119,10 @@ Inaanaks can also post sightings (same screen as spotters).
 - **E3 Ninong home:** family switcher, "1 of your 3 inaanaks here caught you" progress bar,
   latest Huli ka alert, list of his inaanaks with status: *Caught you* / *Huli ka!*
   (waiting) / *Still looking*.
+- **Ninong sightings:** the ninong nav has a **Sightings** tab that opens the same B3 family
+  feed (all ninongs, filter chips). On a post of himself he gets **Not me! Remove this photo**
+  (same as D2) instead of *Report*, and can't tap *Huli ka!* on it. He doesn't post
+  sightings. (Decided Dec 6.)
 - **D2 Huli ka alert:** family tag, "Paolo and Bea found you", the sighting photo + place.
   **Surrender to Paolo and Bea** (surrenders to every inaanak with a pending huli) or
   **Not me! Remove this photo** (hides the sighting). Hiding a post, by the ninong or the

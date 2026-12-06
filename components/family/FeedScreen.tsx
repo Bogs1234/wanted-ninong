@@ -87,6 +87,9 @@ export function FeedScreen() {
   });
 
   const loading = members.isPending || links.isPending || sightings.isPending;
+  const isNinong = me.role === "ninong";
+  // A ninong can take any photo of himself off the feed ("Not me!"), like on D2.
+  const hidingSelf = !!hiding && hiding.ninong_id === userId;
   const chips = spottableNinongs(members.data ?? [], links.data ?? [], "");
   const today = countToday(all, now);
 
@@ -147,16 +150,24 @@ export function FeedScreen() {
           <div className="rounded-[22px] border-2 border-line bg-white px-4 py-6 text-center">
             <div className="font-display text-[20px] font-extrabold">No sightings yet</div>
             <p className="mt-1 text-[15px] text-muted">
-              {filter ? "Nobody has spotted him yet." : "Nobody has spotted a ninong yet."} Be the first!
+              {isNinong
+                ? filter === userId
+                  ? "Nobody has spotted you yet. Galing mong magtago!"
+                  : filter
+                    ? "Nobody has spotted him yet."
+                    : "Nobody has spotted a ninong yet."
+                : `${filter ? "Nobody has spotted him yet." : "Nobody has spotted a ninong yet."} Be the first!`}
             </p>
-            <Button
-              href={`/f/${fid}/report${filter ? `?ninong=${filter}` : ""}`}
-              size="md"
-              className="mt-4"
-              icon={<Camera size={20} strokeWidth={2.4} aria-hidden />}
-            >
-              Snap a sighting
-            </Button>
+            {!isNinong && (
+              <Button
+                href={`/f/${fid}/report${filter ? `?ninong=${filter}` : ""}`}
+                size="md"
+                className="mt-4"
+                icon={<Camera size={20} strokeWidth={2.4} aria-hidden />}
+              >
+                Snap a sighting
+              </Button>
+            )}
           </div>
         ) : (
           <ul className="flex flex-col gap-3" aria-live="polite">
@@ -172,7 +183,8 @@ export function FeedScreen() {
                   mine={s.spotter_id === userId}
                   onReact={(kind, on) => react.mutate({ sid: s.id, kind, on })}
                   host={me.is_host}
-                  onReport={() => (me.is_host ? setHiding(s) : setReporting(s))}
+                  self={s.ninong_id === userId}
+                  onReport={() => (me.is_host || s.ninong_id === userId ? setHiding(s) : setReporting(s))}
                 />
               </li>
             ))}
@@ -195,10 +207,11 @@ export function FeedScreen() {
       <HideSheet
         sighting={hiding}
         ninong={hiding ? byId.get(hiding.ninong_id)?.nickname : undefined}
+        self={hidingSelf}
         onClose={() => setHiding(null)}
         onDone={() => {
           setHiding(null);
-          toast.show("Post hidden. Only you and that ninong can still see it.");
+          toast.show(hidingSelf ? "Photo removed from the family feed." : "Post hidden. Only you and that ninong can still see it.");
         }}
       />
     </main>
@@ -214,6 +227,7 @@ function Post({
   now,
   mine,
   host,
+  self,
   onReact,
   onReport,
 }: {
@@ -226,6 +240,8 @@ function Post({
   mine: boolean;
   /** The game host hides posts right away instead of reporting them. */
   host: boolean;
+  /** The post is about the viewer (a ninong): he can remove it, and can't say "Huli ka!" to himself. */
+  self: boolean;
   onReact: (kind: ReactionKind, on: boolean) => void;
   onReport: () => void;
 }) {
@@ -255,10 +271,10 @@ function Post({
             </span>
           </div>
         </div>
-        {host ? (
+        {host || self ? (
           <button
             type="button"
-            aria-label="Hide this post"
+            aria-label={self ? "Not me! Remove this photo" : "Hide this post"}
             onClick={onReport}
             className="-mt-1 -mr-1 flex h-11 w-11 flex-none items-center justify-center self-start rounded-full text-muted"
           >
@@ -299,8 +315,9 @@ function Post({
             type="button"
             aria-pressed={myHuli}
             aria-label={`Huli ka! ${huli}`}
+            disabled={self}
             onClick={() => onReact("huli", !myHuli)}
-            className={`${pill} bg-wanted-bg text-wanted-fg ${myHuli ? "ring-2 ring-red-dark ring-inset" : ""}`}
+            className={`${pill} bg-wanted-bg text-wanted-fg disabled:active:translate-y-0 ${myHuli ? "ring-2 ring-red-dark ring-inset" : ""}`}
           >
             Huli ka! · {huli}
           </button>
@@ -378,11 +395,14 @@ function ReportSheet({
 function HideSheet({
   sighting,
   ninong,
+  self,
   onClose,
   onDone,
 }: {
   sighting: Sighting | null;
   ninong: string | undefined;
+  /** The ninong is removing a photo of himself. */
+  self: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -406,12 +426,12 @@ function HideSheet({
   };
 
   return (
-    <Sheet open={!!sighting} onClose={close} title="Hide this post?">
+    <Sheet open={!!sighting} onClose={close} title={self ? "Not you in this photo?" : "Hide this post?"}>
       {sighting && (
         <>
           <p className="text-[15px] text-muted">
             The family won’t see the post at <b className="text-ink">{sighting.place_name}</b> anymore. If a kid said
-            “Huli ka!” from it, they go back to looking{ninong ? ` for ${ninong}` : ""}.
+            “Huli ka!” from it, they go back to looking{self ? " for you" : ninong ? ` for ${ninong}` : ""}.
           </p>
           {hide.isError && (
             <p role="alert" className="text-center text-[14px] font-bold text-red">
@@ -419,7 +439,7 @@ function HideSheet({
             </p>
           )}
           <Button fullWidth onClick={() => hide.mutate(sighting.id)} disabled={hide.isPending}>
-            {hide.isPending ? "One moment..." : "Yes, hide it"}
+            {hide.isPending ? "One moment..." : self ? "Yes, remove it" : "Yes, hide it"}
           </Button>
           <Button fullWidth variant="outline" color="green" size="md" onClick={close}>
             Keep it
