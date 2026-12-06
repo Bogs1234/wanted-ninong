@@ -8,12 +8,13 @@ The real schema is `supabase/migrations/0001_init.sql`. This page explains it.
 |---|---|---|
 | `profiles` | person (= Supabase auth user) | `avatar_kind` photo/buddy, `avatar_path`, `buddy`, `santa_hat` |
 | `families` | family game | `name`, `invite_code` (6 chars), `host_id`, `ends_at` (Jan 6) |
-| `memberships` | person in a family | `role` inaanak/relative/ninong, `is_host`, `nickname`, `status` pending/approved/declined/removed |
+| `memberships` | person in a family | `role` inaanak/relative/ninong, `is_host`, `nickname`, `status` pending/approved/declined/removed, `picture_hidden` (host hid their photo in this family only, `0007`) |
 | `godchild_links` | ninong + inaanak pair in a family | `status` requested/accepted/declined, `catch_status` looking/huli_sent/surrendered, timestamps |
 | `sightings` | photo post | `family_id`, `ninong_id`, `spotter_id`, `photo_path`, `place_name`, `note`, `hidden` |
 | `reactions` | person + sighting + kind | `kind` huli/haha |
 | `ninong_settings` | ninong | `off_duty` |
-| `safe_places` | safe place (phase 2) | `lat`, `lng`, `radius_m`; only the owner can read |
+| `safe_places` | ninong's safe place (max 3) | `label`, `radius_m` (300–1000); `lat`/`lng` rounded to ~100 m and **write-only**: nobody can read them, not even the owner (column grants, `0007`) |
+| `sighting_checks` | one location check by a spotter | `spotter_id`, `created_at`, no coordinates; caps checks at 10/hour; no client access (`0007`) |
 | `push_subscriptions` | device | web push endpoint + keys; saved only via `save_push_subscription` (`0005`) |
 | `push_outbox` | alert to one person | `kind`, `family_id`, `ref_id`, `title`/`body`/`url`/`tag`, `send_after`, `sent_at`, `dropped`; service role only (`0005`) |
 | `reports` | report of a post | read by the host |
@@ -46,9 +47,15 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
   Used for profiles and profile pictures.
 - Pending members see only their own membership row.
 - Hidden sightings are visible only to that ninong and the host.
-- `safe_places` and `ninong_settings` are readable by their owner only. Safe places are
-  checked inside `post_sighting` using the spotter's location, which is **never stored**.
-- Storage: `avatars/{user_id}/avatar.jpg` readable by people who share a family;
+- `ninong_settings` is readable by its owner only. Of `safe_places` the owner reads only
+  `id`, `label`, `radius_m`; coordinates never leave the database. Safe places are checked
+  **on the server only**, inside `post_sighting`, using the spotter's location, which is
+  **never stored** (decided Dec 6; a check on the spotter's phone would send his home to every
+  spotter). Each check is counted (10 per spotter per hour, tested before the safe-place test),
+  so nobody can probe for his home with made-up locations. The app never asks kids for their
+  location; if a grown-up says no, the post goes through unchecked.
+- Storage: `avatars/{user_id}/avatar.jpg` readable by people who share a family where the
+  host has not hidden that person's picture (`can_see_picture`, `0007`);
   `sightings/{family_id}/{sighting_id}.jpg` readable only by people who can see that sighting
   row (so a hidden post's photo is hidden too), uploadable only by its spotter while it has
   no photo yet (`0003`).
@@ -66,7 +73,9 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `regenerate_invite_code(fid)` | host | new code (old links stop working) |
 | `request_ninong(fid, ninong, inaanak?)` | inaanak, or host for a kid | creates a *requested* link |
 | `answer_challenge(fid, accept, inaanaks?)` | ninong | accept/decline requests |
-| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | member | checks: link accepted, not off duty, not in a safe place, ≤10/hour; returns id |
+| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | member | checks: link accepted, not off duty, ≤10/hour, then (only if lat/lng given) ≤10 location checks/hour and not in a safe place; returns id, or **NULL inside a safe place** (not raised, so the counted check is kept; the app shows the SAFE_PLACE message) (`0007`) |
+| `add_safe_place(label, lat, lng, radius?)` | approved ninong who is not an inaanak anywhere (`NINONGS_ONLY`) | saves a safe place for yourself, rounded to ~100 m; max 3 (`TOO_MANY_PLACES`) (`0007`) |
+| `remove_safe_place(pid)` | owner | deletes one of your safe places (`0007`) |
 | `set_sighting_photo(sid, path)` | spotter | attaches the uploaded photo |
 | `hide_sighting(sid)` | that ninong or host | hides the post; any *huli_sent* that points at it goes back to *looking* (never undoes a surrender) (`0004`) |
 | `dismiss_reports(sid)` | host | clears reports on a post the host keeps (`0003`) |
@@ -75,7 +84,8 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `update_my_nickname`, `leave_family` | member | |
 | `save_push_subscription(endpoint, p256dh, auth)` | signed in | saves this phone's push subscription for the caller; endpoint must be a real browser push service (Google, Mozilla, Apple, Microsoft); a shared phone moves to the new player (`0005`) |
 | `push_take_due(at)` | service role only | claims due outbox rows; drops rows that no longer make sense (`0005`) |
-| `remove_member`, `remove_member_picture` | host | |
+| `remove_member(fid, member)` | host | sets an approved/pending member to *removed* in this family only; never the host (`0007`) |
+| `remove_member_picture(fid, member)`, `restore_member_picture(fid, member)` | host | hides/shows that person's photo **in this family only** (`memberships.picture_hidden`); their profile and other families are unchanged (`0007`) |
 | `my_families()` | signed in | your OWN approved + waiting families for the switcher (E2) and E1: name, status, role, is_host, nickname; only when approved: `kid_names` (ninong: accepted inaanaks), `ninong_count` (inaanak), `new_sightings` (visible posts with a photo, not yours, since `family_visits.seen_at`, else last 24h); `join_requests` only for the host. Waiting rows carry no names or counts (`0006`) |
 | `mark_family_seen(fid)` | approved member | sets your `family_visits.seen_at`; quiet no-op for pending/outsiders. Called by `MemberGate` on entering and leaving a family (`0006`) |
 | `set_off_duty(is_off)` | signed in | "Off duty muna" (D3): upserts your `ninong_settings` row; it is per person, so it applies in every family (`0006`) |

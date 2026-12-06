@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 const input =
-  "h-[52px] min-w-0 flex-1 rounded-2xl border-2 border-line bg-white px-4 text-[18px] font-bold text-ink placeholder:font-semibold placeholder:text-muted/50 focus:border-green focus:outline-none";
+  "h-[52px] min-w-0 flex-1 rounded-2xl border-2 border-line bg-white px-4 text-[18px] font-bold text-ink placeholder:font-semibold placeholder:text-muted/50 focus:border-green";
 
 /** "+63 | 917 123 4567" mobile number box. */
 export function PhoneField({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {

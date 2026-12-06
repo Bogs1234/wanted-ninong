@@ -70,11 +70,13 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [ ] **Check:** real SMS on the hosted project (needs an SMS provider) and E1/E2 on two real phones
 
 ## Phase 7: Polish (Dec 20–24)
-- [ ] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time
-- [ ] Empty states (no ninongs yet, no sightings yet) with friendly copy
-- [ ] Loading skeletons, offline message, error toasts
-- [ ] Accessibility pass: contrast, focus rings, labels, 44px targets
-- [ ] Host tools: remove member, remove picture, hide post
+- [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)
+- [x] Empty states (no ninongs yet, no sightings yet) with friendly copy — most existed; added feed "No ninongs in the game yet" and Family tab "It's just you so far"
+- [x] Loading skeletons, offline message, error toasts — skeletons for lists/feed/photos, offline banner, one shared toast (also for failed background loads)
+- [x] Accessibility pass: contrast, focus rings, labels, 44px targets — `gold-dark` darkened to `#9A5C00` (white text was 4.2:1, now 5.4:1); focus ring ink on light, light gold in dark areas (gold on cream was 1.9:1); inputs show the ring again; feed chips/reactions ≥44px
+- [x] Host tools: remove member, remove picture, hide post — Family tab (member list for everyone, Remove / Remove picture / Show picture for the host); host "Hide post" on every feed post; `remove_member_picture` now hides the photo in that family only (before it changed the profile in every family)
+- [x] **Check (local):** `e2e7.mjs` (60 checks: host tools never reach another family, picture hidden in A still shows in B, removed member loses access; safe places: only grown-up ninongs can save one (never an inaanak in any family), owner sees names only, nobody reads coordinates, blocked post stores nothing, probing capped, outsiders refused); at 390px: Family tab, feed hide, Hiding rules + add safe place, a send blocked by a safe place (friendly message, nothing posted), offline banner
+- [ ] **Check:** "Use my current location" and the send-time check on real phones (Android Chrome + iPhone Home Screen app), including saying no to location
 
 ## After the season
 - [ ] Scheduled job: 14 days after `ends_at`, delete sighting photos; archive family

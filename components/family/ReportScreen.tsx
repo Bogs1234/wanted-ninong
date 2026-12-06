@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { friendlyError } from "@/lib/errors";
+import { isSpot, readLocation } from "@/lib/location";
 import { imageErrorMessage, prepareSighting } from "@/lib/images";
 import { cleanPlace, NOTE_MAX, PLACE_MAX, placeProblem, shortName, sightingPhotoPath } from "@/lib/sightings";
 import { createClient } from "@/lib/supabase/client";
@@ -109,13 +110,19 @@ export function ReportScreen() {
     setError(null);
     const supabase = createClient();
     try {
+      // Safe places: grown-up spotters share their spot once, right now, for the check only.
+      // It is never stored. Kids are never asked. If the phone says no, the post still goes.
+      const spot = me.role === "inaanak" ? null : await readLocation(8000);
+      const at = spot && isSpot(spot) ? { spotter_lat: spot.lat, spotter_lng: spot.lng } : {};
       const { data: sid, error: postErr } = await supabase.rpc("post_sighting", {
         fid,
         ninong: chosen.user_id,
         place: cleanPlace(place),
         note_text: note.trim() || undefined,
+        ...at,
       });
       if (postErr) throw postErr;
+      if (!sid) throw new Error("SAFE_PLACE"); // inside one of his safe places: nothing was posted
 
       const path = sightingPhotoPath(fid, sid);
       const up = await supabase.storage.from("sightings").upload(path, photo, { contentType: "image/jpeg", upsert: false });
@@ -134,7 +141,9 @@ export function ReportScreen() {
       setError(
         msg.includes("OFF_DUTY")
           ? `${chosen.nickname} is off duty muna. Let him rest and try again later!`
-          : msg.includes("SLOW_DOWN")
+          : msg.includes("SAFE_PLACE")
+            ? `This is one of ${chosen.nickname}’s safe places. Let him rest!`
+            : msg.includes("SLOW_DOWN")
             ? "Whoa, that's a lot of sightings! Take a break and try again in a bit."
             : friendlyError(e),
       );
@@ -191,7 +200,7 @@ export function ReportScreen() {
           <h2 className={sectionTitle}>2. Snap a photo</h2>
           <label
             htmlFor={photoId}
-            className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[20px] border-[3px] border-dashed border-red bg-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
+            className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[20px] border-[3px] border-dashed border-red bg-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-ink ${
               preview ? "h-[200px]" : "h-[124px]"
             }`}
           >
@@ -230,7 +239,7 @@ export function ReportScreen() {
           <label htmlFor={placeId} className={sectionTitle}>
             3. Where did you see him?
           </label>
-          <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-2 border-green bg-white px-3.5 focus-within:outline-3 focus-within:outline-gold">
+          <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-2 border-green bg-white px-3.5 focus-within:outline-3 focus-within:outline-ink">
             <MapPin size={20} strokeWidth={2.4} className="flex-none text-green" aria-hidden />
             <input
               id={placeId}
@@ -281,6 +290,11 @@ export function ReportScreen() {
           <Lock size={14} strokeWidth={2.6} aria-hidden />
           Only {me.family_name} can see this
         </div>
+        {me.role !== "inaanak" && (
+          <p className="text-center text-[12px] font-bold text-muted">
+            We check your location once when you send, to respect Ninong’s safe places. It’s never saved.
+          </p>
+        )}
         <Button fullWidth onClick={send} disabled={busy || processing} icon={<Send size={22} strokeWidth={2.4} aria-hidden />}>
           {busy ? "Sending..." : "Send Sighting!"}
         </Button>

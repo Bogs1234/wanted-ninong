@@ -3,6 +3,8 @@ const MESSAGES: Record<string, string> = {
   OFF_DUTY: "Ninong is off duty muna. Try again later!",
   SAFE_PLACE: "This is one of Ninong's safe places. Let him rest!",
   SLOW_DOWN: "Whoa, that's a lot of sightings! Try again in a bit.",
+  NINONGS_ONLY: "Safe places are for ninongs.",
+  TOO_MANY_PLACES: "You already have 3 safe places. Remove one to add another.",
   NO_RECENT_SIGHTING: "Someone needs to spot him first!",
   "invite not found or season over": "We can't find that family code. Check it with your family!",
   "only the host can do this": "Only the game host can do that.",

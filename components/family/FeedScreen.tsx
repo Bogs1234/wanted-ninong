@@ -2,14 +2,15 @@
 
 /* eslint-disable @next/next/no-img-element -- short-lived signed URLs */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Camera, Flag, MapPin } from "lucide-react";
+import { Camera, EyeOff, Flag, MapPin } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Lights } from "@/components/ui/Lights";
-import { LoadingScreen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { PostSkeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 import { timeAgo } from "@/lib/dates";
 import { friendlyError } from "@/lib/errors";
 import { countToday, REPORT_REASONS, shortName, tallyReactions, type ReactionKind, type ReactionTally } from "@/lib/sightings";
@@ -20,6 +21,7 @@ import { useMembership } from "./MemberGate";
 import { spottableNinongs } from "./ReportScreen";
 import {
   avatarOf,
+  keys,
   reactionsKey,
   useLinks,
   useMembers,
@@ -43,7 +45,8 @@ export function FeedScreen() {
   const params = useSearchParams();
   const [filter, setFilter] = useState<string | null>(params.get("ninong"));
   const [reporting, setReporting] = useState<Sighting | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [hiding, setHiding] = useState<Sighting | null>(null);
+  const toast = useToast();
 
   const byId = new Map((members.data ?? []).map((m) => [m.user_id, m]));
   // Only posts about people who are still here.
@@ -78,23 +81,17 @@ export function FeedScreen() {
     },
     onError: (e, _v, ctx) => {
       if (ctx) qc.setQueryData(ctx.key, ctx.prev);
-      setToast(friendlyError(e));
+      toast.show(friendlyError(e));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: reactionsKey(fid, ids) }),
   });
 
-  if (members.isPending || links.isPending || sightings.isPending) return <LoadingScreen />;
-
+  const loading = members.isPending || links.isPending || sightings.isPending;
   const chips = spottableNinongs(members.data ?? [], links.data ?? [], "");
   const today = countToday(all, now);
 
-  function showToast(t: string) {
-    setToast(t);
-    setTimeout(() => setToast(null), 2500);
-  }
-
   const chip = (on: boolean) =>
-    `min-h-[38px] shrink-0 rounded-full px-4 text-[14px] font-extrabold ${
+    `min-h-11 shrink-0 rounded-full px-4 text-[14px] font-extrabold ${
       on ? "bg-ink text-white" : "border-2 border-line bg-white text-ink"
     }`;
 
@@ -137,7 +134,16 @@ export function FeedScreen() {
       </header>
 
       <div className="flex flex-1 flex-col gap-3 px-5 pt-1 pb-6">
-        {shown.length === 0 ? (
+        {loading ? (
+          <PostSkeleton />
+        ) : chips.length === 0 && shown.length === 0 ? (
+          <div className="rounded-[22px] border-2 border-dashed border-line bg-white px-4 py-6 text-center">
+            <div className="font-display text-[20px] font-extrabold">No ninongs in the game yet</div>
+            <p className="mt-1 text-[15px] text-muted">
+              Once a ninong accepts the challenge, sightings of him show up here. Abangan!
+            </p>
+          </div>
+        ) : shown.length === 0 ? (
           <div className="rounded-[22px] border-2 border-line bg-white px-4 py-6 text-center">
             <div className="font-display text-[20px] font-extrabold">No sightings yet</div>
             <p className="mt-1 text-[15px] text-muted">
@@ -165,7 +171,8 @@ export function FeedScreen() {
                   now={now}
                   mine={s.spotter_id === userId}
                   onReact={(kind, on) => react.mutate({ sid: s.id, kind, on })}
-                  onReport={() => setReporting(s)}
+                  host={me.is_host}
+                  onReport={() => (me.is_host ? setHiding(s) : setReporting(s))}
                 />
               </li>
             ))}
@@ -181,18 +188,19 @@ export function FeedScreen() {
         onClose={() => setReporting(null)}
         onDone={(msg) => {
           setReporting(null);
-          showToast(msg);
+          toast.show(msg);
         }}
       />
 
-      {toast && (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-24 z-40 mx-auto w-fit max-w-[440px] rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white"
-        >
-          {toast}
-        </div>
-      )}
+      <HideSheet
+        sighting={hiding}
+        ninong={hiding ? byId.get(hiding.ninong_id)?.nickname : undefined}
+        onClose={() => setHiding(null)}
+        onDone={() => {
+          setHiding(null);
+          toast.show("Post hidden. Only you and that ninong can still see it.");
+        }}
+      />
     </main>
   );
 }
@@ -205,6 +213,7 @@ function Post({
   tally,
   now,
   mine,
+  host,
   onReact,
   onReport,
 }: {
@@ -215,6 +224,8 @@ function Post({
   tally: ReactionTally | undefined;
   now: Date;
   mine: boolean;
+  /** The game host hides posts right away instead of reporting them. */
+  host: boolean;
   onReact: (kind: ReactionKind, on: boolean) => void;
   onReport: () => void;
 }) {
@@ -224,7 +235,7 @@ function Post({
   const haha = tally?.haha ?? 0;
   const myHuli = tally?.mine.has("huli") ?? false;
   const myHaha = tally?.mine.has("haha") ?? false;
-  const pill = "min-h-9 rounded-full px-3 text-[13px] font-extrabold active:translate-y-px";
+  const pill = "min-h-11 rounded-full px-3 text-[13px] font-extrabold active:translate-y-px";
 
   return (
     <article
@@ -244,15 +255,26 @@ function Post({
             </span>
           </div>
         </div>
-        {!mine && (
+        {host ? (
           <button
             type="button"
-            aria-label="Report this post to the host"
+            aria-label="Hide this post"
             onClick={onReport}
             className="-mt-1 -mr-1 flex h-11 w-11 flex-none items-center justify-center self-start rounded-full text-muted"
           >
-            <Flag size={18} strokeWidth={2.2} aria-hidden />
+            <EyeOff size={18} strokeWidth={2.2} aria-hidden />
           </button>
+        ) : (
+          !mine && (
+            <button
+              type="button"
+              aria-label="Report this post to the host"
+              onClick={onReport}
+              className="-mt-1 -mr-1 flex h-11 w-11 flex-none items-center justify-center self-start rounded-full text-muted"
+            >
+              <Flag size={18} strokeWidth={2.2} aria-hidden />
+            </button>
+          )
         )}
       </div>
 
@@ -347,6 +369,62 @@ function ReportSheet({
         <p role="alert" className="text-center text-[14px] font-bold text-red">
           {err}
         </p>
+      )}
+    </Sheet>
+  );
+}
+
+/** Host: hide any post (same as from Reported posts). Cancels a Huli ka sent from it. */
+function HideSheet({
+  sighting,
+  ninong,
+  onClose,
+  onDone,
+}: {
+  sighting: Sighting | null;
+  ninong: string | undefined;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { fid } = useMembership();
+  const qc = useQueryClient();
+  const hide = useMutation({
+    mutationFn: async (sid: string) => {
+      const { error } = await createClient().rpc("hide_sighting", { sid });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.sightings(fid) });
+      qc.invalidateQueries({ queryKey: keys.links(fid) });
+      qc.invalidateQueries({ queryKey: keys.reports(fid) });
+      onDone();
+    },
+  });
+  const close = () => {
+    hide.reset();
+    onClose();
+  };
+
+  return (
+    <Sheet open={!!sighting} onClose={close} title="Hide this post?">
+      {sighting && (
+        <>
+          <p className="text-[15px] text-muted">
+            The family won’t see the post at <b className="text-ink">{sighting.place_name}</b> anymore. If a kid said
+            “Huli ka!” from it, they go back to looking{ninong ? ` for ${ninong}` : ""}.
+          </p>
+          {hide.isError && (
+            <p role="alert" className="text-center text-[14px] font-bold text-red">
+              {friendlyError(hide.error)}
+            </p>
+          )}
+          <Button fullWidth onClick={() => hide.mutate(sighting.id)} disabled={hide.isPending}>
+            {hide.isPending ? "One moment..." : "Yes, hide it"}
+          </Button>
+          <Button fullWidth variant="outline" color="green" size="md" onClick={close}>
+            Keep it
+          </Button>
+        </>
       )}
     </Sheet>
   );

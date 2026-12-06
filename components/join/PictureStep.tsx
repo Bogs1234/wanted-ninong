@@ -78,7 +78,7 @@ export function PictureStep({
   const photoSrc = value.photo ? preview : existingPhotoUrl;
   const showPhoto = value.kind === "photo" && photoSrc;
   const uploadBtn =
-    "flex h-[54px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[18px] font-display text-[17px] font-extrabold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold";
+    "flex h-[54px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[18px] font-display text-[17px] font-extrabold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-ink";
 
   return (
     <CreamScreen>

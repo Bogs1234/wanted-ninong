@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { BackButton, CreamScreen } from "@/components/ui/Screen";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { friendlyError } from "@/lib/errors";
 import type { LinkStatus } from "@/lib/status";
 import { createClient } from "@/lib/supabase/client";
@@ -96,9 +97,9 @@ export function NinongPicker({
       </div>
 
       {loading && (
-        <p className="mt-6 text-muted" role="status">
-          One moment...
-        </p>
+        <div className="mt-6">
+          <ListSkeleton rows={3} />
+        </div>
       )}
 
       {!loading && ninongs.length === 0 && (
@@ -134,7 +135,7 @@ export function NinongPicker({
             return (
               <label
                 key={n.user_id}
-                className={`flex min-h-[72px] cursor-pointer items-center gap-3 rounded-[18px] border-2 bg-white px-3 py-2.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
+                className={`flex min-h-[72px] cursor-pointer items-center gap-3 rounded-[18px] border-2 bg-white px-3 py-2.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-ink ${
                   on ? "border-red" : "border-line"
                 }`}
               >

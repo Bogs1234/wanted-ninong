@@ -109,14 +109,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"family_id": string,"is_host": boolean,"nickname": string,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"],"user_id": string
+                    "created_at": string,"family_id": string,"is_host": boolean,"nickname": string,"picture_hidden": boolean,"role": Database["public"]['Enums']["member_role"],"status": Database["public"]['Enums']["member_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"family_id": string,"is_host"?: boolean,"nickname": string,"role": Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id": string
+                    "created_at"?: string,"family_id": string,"is_host"?: boolean,"nickname": string,"picture_hidden"?: boolean,"role": Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"family_id"?: string,"is_host"?: boolean,"nickname"?: string,"role"?: Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id"?: string
+                    "created_at"?: string,"family_id"?: string,"is_host"?: boolean,"nickname"?: string,"picture_hidden"?: boolean,"role"?: Database["public"]['Enums']["member_role"],"status"?: Database["public"]['Enums']["member_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -285,6 +285,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sighting_checks": {
+                  Row: {
+                    "created_at": string,"id": number,"spotter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"spotter_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"spotter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sighting_checks_spotter_id_fkey"
+      columns: ["spotter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sightings": {
                   Row: {
                     "created_at": string,"family_id": string,"hidden": boolean,"id": string,"ninong_id": string,"note": string | null,"photo_path": string | null,"place_name": string,"spotter_id": string
@@ -323,8 +343,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "answer_challenge":
+            "add_safe_place":
+{ Args: { "at_lat": number,"at_lng": number,"place_label": string,"radius"?: number }; Returns: string
+                           },
+"answer_challenge":
 { Args: { "accept": boolean,"fid": string,"inaanaks"?: (string)[] }; Returns: undefined
+                           },
+"can_see_picture":
+{ Args: { "other": string }; Returns: boolean
                            },
 "create_family":
 { Args: { "family_name": string,"my_nickname": string,"my_role": Database["public"]['Enums']["member_role"] }; Returns: string
@@ -391,8 +417,14 @@ isOneToOne: false
 "remove_member_picture":
 { Args: { "fid": string,"member": string }; Returns: undefined
                            },
+"remove_safe_place":
+{ Args: { "pid": string }; Returns: undefined
+                           },
 "request_ninong":
 { Args: { "fid": string,"inaanak"?: string,"ninong": string }; Returns: undefined
+                           },
+"restore_member_picture":
+{ Args: { "fid": string,"member": string }; Returns: undefined
                            },
 "review_member":
 { Args: { "approve": boolean,"fid": string,"member": string }; Returns: undefined

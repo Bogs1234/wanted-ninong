@@ -78,7 +78,7 @@ export function RoleStep({
         enterKeyHint="next"
         placeholder={role === "ninong" ? "Ninong Jun" : role === "relative" ? "Tita Lorna" : "Mika"}
         onKeyDown={(e) => e.key === "Enter" && ready && onNext()}
-        className="mt-1.5 h-[52px] rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink placeholder:font-semibold placeholder:text-muted/60 focus:border-green focus:outline-none"
+        className="mt-1.5 h-[52px] rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink placeholder:font-semibold placeholder:text-muted/60 focus:border-green"
       />
       <p className="mt-1.5 text-[12px] text-muted">Just a nickname is fine. Your family will see it.</p>
 

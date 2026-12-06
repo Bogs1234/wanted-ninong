@@ -13,7 +13,7 @@ friendly for kids. Exact values come from the screens in `design/`.
 | `green-dark` | `#0E3F26` | button shadow on green, lights wire |
 | `night` | `#0F3B26` | Huli ka alert background |
 | `gold` | `#F4B400` | parol, stars, highlight buttons (dark text on it) |
-| `gold-dark` | `#B26A00` | ninong headers, gold button shadow |
+| `gold-dark` | `#9A5C00` | ninong headers, gold text (darkened from the designs' `#B26A00` in Phase 7 so white and paper text pass WCAG AA; the gold button shadow keeps `#B26A00`) |
 | `cream` | `#FFF7EA` | app background |
 | `paper` | `#FFF1D6` | wanted poster |
 | `line` | `#F1DCC4` | card borders, dividers |

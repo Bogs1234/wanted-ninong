@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { Lights } from "@/components/ui/Lights";
 import { BackButton, MessageScreen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { ListSkeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 import { friendlyError } from "@/lib/errors";
 import { ROLE_INFO, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
@@ -40,7 +42,7 @@ function HostApprovals() {
   const qc = useQueryClient();
   const supabase = createClient();
   const [qrOpen, setQrOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const { show: setToast } = useToast();
   const [joined, setJoined] = useState<Person[]>([]);
 
   const family = useQuery({
@@ -91,12 +93,6 @@ function HostApprovals() {
     },
     onError: (e) => setToast(friendlyError(e)),
   });
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2500);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   const code = family.data?.invite_code;
   const link = code && typeof window !== "undefined" ? `${window.location.origin}/join/${code}` : "";
@@ -177,7 +173,7 @@ function HostApprovals() {
           <div className="text-[13px] font-bold text-muted">Only say yes to family!</div>
         </div>
 
-        {people.isPending && <p className="text-muted" role="status">One moment...</p>}
+        {people.isPending && <ListSkeleton rows={2} />}
         {!people.isPending && list.length === 0 && (
           <div className="rounded-[18px] border-2 border-line bg-white px-4 py-5 text-center text-[15px] text-muted">
             No one is waiting yet. Send the code to your family group chat!
@@ -227,15 +223,6 @@ function HostApprovals() {
 
         <ReportedPosts />
       </div>
-
-      {toast && (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[440px] rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white"
-        >
-          {toast}
-        </div>
-      )}
 
       <QrSheet
         open={qrOpen}

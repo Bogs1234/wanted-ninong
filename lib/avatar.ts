@@ -5,7 +5,7 @@ export type Buddy = (typeof BUDDIES)[number];
 export const AVATAR_COLORS = [
   { bg: "#C62828", fg: "#FFFFFF" },
   { bg: "#17603A", fg: "#FFFFFF" },
-  { bg: "#B26A00", fg: "#FFFFFF" },
+  { bg: "#9A5C00", fg: "#FFFFFF" }, // gold-dark (AA with white)
   { bg: "#5B3B8C", fg: "#FFFFFF" },
   { bg: "#F4B400", fg: "#2B1B17" },
 ] as const;

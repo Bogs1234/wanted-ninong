@@ -13,6 +13,10 @@ export type Member = {
   nickname: string;
   role: Role;
   is_host: boolean;
+  /** They set a profile photo (it may still be hidden in this family). */
+  hasPhoto: boolean;
+  /** The host hid their photo in this family. */
+  pictureHidden: boolean;
   photoUrl: string | null;
   buddy: Buddy | null;
   santaHat: boolean;
@@ -50,14 +54,16 @@ export function useMembers(fid: string) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("memberships")
-        .select("user_id, nickname, role, is_host, profiles(avatar_kind, avatar_path, buddy, santa_hat)")
+        .select("user_id, nickname, role, is_host, picture_hidden, profiles(avatar_kind, avatar_path, buddy, santa_hat)")
         .eq("family_id", fid)
         .eq("status", "approved")
         .order("created_at");
       if (error) throw error;
 
+      // The host can hide someone's picture in this family only: then they show their buddy.
+      const showsPhoto = (m: (typeof data)[number]) => !m.picture_hidden && m.profiles?.avatar_kind === "photo";
       const paths = data
-        .map((m) => (m.profiles?.avatar_kind === "photo" ? m.profiles.avatar_path : null))
+        .map((m) => (showsPhoto(m) ? m.profiles!.avatar_path : null))
         .filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -67,12 +73,14 @@ export function useMembers(fid: string) {
 
       return data.map((m) => {
         const p = m.profiles;
-        const photoUrl = p?.avatar_kind === "photo" && p.avatar_path ? (urls.get(p.avatar_path) ?? null) : null;
+        const photoUrl = showsPhoto(m) && p?.avatar_path ? (urls.get(p.avatar_path) ?? null) : null;
         return {
           user_id: m.user_id,
           nickname: m.nickname,
           role: m.role,
           is_host: m.is_host,
+          hasPhoto: p?.avatar_kind === "photo",
+          pictureHidden: m.picture_hidden,
           photoUrl,
           buddy: photoUrl ? null : ((p?.buddy as Buddy | undefined) ?? null),
           santaHat: p?.santa_hat ?? false,

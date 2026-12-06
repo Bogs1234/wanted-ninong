@@ -126,7 +126,7 @@ export function JoinAnother({
           maxLength={NICKNAME_MAX}
           autoComplete="off"
           autoCapitalize="words"
-          className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink focus:border-green focus:outline-none"
+          className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-[17px] font-bold text-ink focus:border-green"
         />
 
         {role === "ninong" && (

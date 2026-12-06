@@ -1,8 +1,8 @@
-import { ComingSoon } from "@/components/family/ComingSoon";
+import { MembersScreen } from "@/components/family/MembersScreen";
 
-// Placeholder for the Family tab. Gated by MemberGate in the layout.
+// Family tab: everyone in the family; host tools to remove a member or a picture. Gated by MemberGate.
 export const instant = false;
 
 export default function FamilyTabPage() {
-  return <ComingSoon what="The family list" />;
+  return <MembersScreen />;
 }

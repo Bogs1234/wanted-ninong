@@ -123,9 +123,13 @@ Inaanaks can also post sightings (same screen as spotters).
   undoes a surrender. (Decided Dec 6.)
 - **D3 Hiding rules** (apply to all his families):
   - **Off duty muna** toggle: while on, nobody can post him.
-  - **Safe places** *(phase 2)*: home/office. At posting time, the spotter's phone checks
-    privately whether it is inside one of his safe places and blocks the post. The spotter's
-    location is never stored or shown; the safe place coordinates are never shown to anyone.
+  - **Safe places**: home/office (max 3), saved with "Use my current location". At posting
+    time, a grown-up spotter's phone shares its location once and the server checks whether
+    it is inside one of his safe places and blocks the post. The spotter's location is never
+    stored or shown; the safe place coordinates are never shown to anyone, not even him.
+    Kids are never asked for location; if a spotter says no, the post goes through.
+    (Decided Dec 6: checked on the server, not on the spotter's phone, so his home never
+    reaches other phones; see `docs/data-model.md`.)
   - **Photos of me:** grid of sightings of him across families, each with **Remove**.
 
 ## 8. Many inaanaks, many families (E1–E2)

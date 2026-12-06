@@ -207,7 +207,7 @@ function JoinWithCode({ onGo }: { onGo: () => void }) {
           spellCheck={false}
           maxLength={6}
           placeholder="PAROL7"
-          className="h-[54px] min-w-0 flex-1 rounded-2xl border-2 border-line bg-white px-4 font-display text-[22px] font-extrabold tracking-[0.14em] text-red uppercase placeholder:text-muted/40 focus:border-green focus:outline-none"
+          className="h-[54px] min-w-0 flex-1 rounded-2xl border-2 border-line bg-white px-4 font-display text-[22px] font-extrabold tracking-[0.14em] text-red uppercase placeholder:text-muted/40 focus:border-green"
         />
         <Button type="submit" size="md" color="green" disabled={clean.length !== 6}>
           Go

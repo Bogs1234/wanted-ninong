@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { BackButton, CreamScreen, MessageScreen } from "@/components/ui/Screen";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useMembership } from "./MemberGate";
 import { NinongPicker } from "./NinongPicker";
 import { avatarOf, useLinks, useMembers } from "./useFamilyData";
@@ -61,9 +62,9 @@ export function KidsList() {
       </div>
 
       {members.isPending && (
-        <p className="mt-6 text-muted" role="status">
-          One moment...
-        </p>
+        <div className="mt-6">
+          <ListSkeleton rows={3} />
+        </div>
       )}
       {!members.isPending && kids.length === 0 && (
         <div className="mt-6 rounded-[20px] border-2 border-line bg-white px-4 py-5 text-center text-[15px] text-muted">

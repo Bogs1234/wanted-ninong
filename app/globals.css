@@ -19,7 +19,8 @@
   --color-night: #0f3b26;
   --color-gold: #f4b400;
   --color-gold-light: #ffe08a;
-  --color-gold-dark: #b26a00;
+  /* Was #b26a00 in the designs: white text on it was 4.2:1. #9a5c00 passes AA (5.4:1). */
+  --color-gold-dark: #9a5c00;
   --color-cream: #fff7ea;
   --color-paper: #fff1d6;
   --color-line: #f1dcc4;
@@ -77,7 +78,18 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * Focus ring must stand out 3:1 from what's around it. Gold on cream/white was 1.9:1, so:
+ * ink on light pages; light gold inside dark areas (headers and screens with white text).
+ */
 :focus-visible {
-  outline: 3px solid var(--color-gold);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
+}
+.text-white :focus-visible {
+  outline-color: var(--color-gold-light);
+}
+/* ...but not inside a light card or sheet that sits in a dark area. */
+.text-white :is(.bg-white, .bg-cream, .bg-paper) :focus-visible {
+  outline-color: var(--color-ink);
 }

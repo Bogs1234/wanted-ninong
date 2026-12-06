@@ -11,10 +11,12 @@ import { Button } from "@/components/ui/Button";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { timeAgo } from "@/lib/dates";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 import { useNow } from "@/components/family/useNow";
+import { SafePlaces } from "./SafePlaces";
 import { useBackHref } from "./useBackHref";
 
 type MyPhoto = {
@@ -113,6 +115,7 @@ export function HidingRules() {
 
   const approved = (fams.data?.families ?? []).filter((f) => f.status === "approved");
   const ninongSomewhere = approved.some((f) => f.role === "ninong");
+  const isKid = (fams.data?.families ?? []).some((f) => f.role === "inaanak");
   const n = approved.length;
   const works = n === 0 ? "Works in every family you join" : n === 1 ? "Works in your family" : `Works in all ${n} of your families`;
   const off = offDuty.data ?? false;
@@ -169,6 +172,9 @@ export function HidingRules() {
           </span>
         </button>
 
+        {/* Kids never share a location: no safe places card for anyone who is an inaanak. */}
+        {!isKid && <SafePlaces enabled={ninongSomewhere} />}
+
         <section className="flex flex-col gap-2.5 rounded-[20px] border-2 border-line bg-white px-4 py-3.5" aria-labelledby="photos-of-me">
           <div>
             <h2 id="photos-of-me" className="font-display text-[19px] leading-[1.1] font-extrabold">
@@ -178,8 +184,18 @@ export function HidingRules() {
           </div>
 
           {photos.isPending && (
-            <p className="py-3 text-center text-[14px] font-bold text-muted" role="status">
-              One moment...
+            <div role="status" aria-label="Loading photos" className="grid grid-cols-3 gap-2.5">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="aspect-[4/3]" />
+              ))}
+            </div>
+          )}
+          {photos.isError && (
+            <p className="rounded-xl bg-cream px-3 py-4 text-center text-[14px] font-bold text-muted">
+              We couldn’t load your photos.{" "}
+              <button type="button" onClick={() => photos.refetch()} className="min-h-11 font-extrabold text-green underline">
+                Try again
+              </button>
             </p>
           )}
           {photos.data?.length === 0 && (
