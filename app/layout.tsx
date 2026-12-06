@@ -46,8 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${baloo.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full">
-        {/* Phone-width column: 390px design, max 480px on desktop. */}
-        <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-cream">
+        {/*
+          Phone-width column: 390px design, max 480px on desktop.
+          overflow-x-clip (not hidden, which would break the sticky nav) so a big headline
+          stamping in at 1.8x never makes the page scroll sideways.
+        */}
+        <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-x-clip bg-cream">
           <Providers>{children}</Providers>
         </div>
         <ServiceWorkerRegister />

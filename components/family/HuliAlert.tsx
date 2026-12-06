@@ -136,7 +136,7 @@ export function HuliAlert() {
       <div className="relative mt-2.5 text-center text-[14px] font-extrabold tracking-[0.1em] text-gold-light uppercase">
         {names} found you
       </div>
-      <h1 className="relative mt-1.5 text-center font-display text-[50px] leading-[0.95] font-extrabold">
+      <h1 className="relative mt-1.5 animate-stamp text-center font-display text-[50px] leading-[0.95] font-extrabold">
         Huli ka,
         <br />
         Ninong!

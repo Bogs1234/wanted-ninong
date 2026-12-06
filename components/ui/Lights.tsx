@@ -18,7 +18,10 @@ export function Lights({ on = "cream", className = "" }: Props) {
   const wire = on === "green" ? "#0E3F26" : on === "gold" ? "#7A4900" : "#17603A";
   const second = on === "gold" ? "#FFFFFF" : "#F4B400";
   const third = on === "green" ? "#FFFFFF" : on === "gold" ? "#2E8A55" : "#17603A";
-  const bulbs = ["#C62828", second, third, "#C62828", second, third];
+  const colors = ["#C62828", second, third];
+  // The column is at most 480px wide: 8 bulbs every 65px cover it. Bulbs are real shapes
+  // (not inside the pattern) so their twinkle animates on every browser, iOS Safari too.
+  const bulbs = Array.from({ length: 8 }, (_, i) => ({ cx: 32 + i * 65, fill: colors[i % 3] }));
 
   return (
     <svg
@@ -33,12 +36,12 @@ export function Lights({ on = "cream", className = "" }: Props) {
             strokeWidth="2.5"
             fill="none"
           />
-          {bulbs.map((fill, i) => (
-            <ellipse key={i} cx={32 + i * 65} cy="20" rx="5" ry="7" fill={fill} />
-          ))}
         </pattern>
       </defs>
       <rect width="100%" height="34" fill={`url(#${id})`} />
+      {bulbs.map((b) => (
+        <ellipse key={b.cx} className="lights-bulb" cx={b.cx} cy="20" rx="5" ry="7" fill={b.fill} />
+      ))}
     </svg>
   );
 }

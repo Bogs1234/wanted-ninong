@@ -33,11 +33,14 @@ function Tab({ item, active, accent }: { item: NavItem; active: boolean; accent:
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 min-w-[60px] flex-col whitespace-nowrap items-center gap-0.5 text-[12px] ${
+      className={`press flex min-h-11 min-w-[60px] flex-col whitespace-nowrap items-center gap-0.5 text-[12px] transition-colors duration-200 ${
         active ? `font-extrabold ${accent === "gold" ? "text-gold-dark" : "text-red"}` : "font-bold text-muted"
       }`}
     >
-      <Icon size={24} strokeWidth={2.2} aria-hidden />
+      {/* The nav remounts with each screen, so the current tab's icon hops once on arrival. */}
+      <span className={`block ${active ? "animate-hop" : ""}`}>
+        <Icon size={24} strokeWidth={2.2} aria-hidden />
+      </span>
       {item.label}
     </Link>
   );
@@ -58,7 +61,7 @@ export function BottomNav({ items, action, active, accent = "red", className = "
         <Link
           href={action.href}
           aria-label={action.label}
-          className="-mt-[34px] flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[5px] border-cream bg-red text-white shadow-fab active:translate-y-[2px]"
+          className="-mt-[34px] flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[5px] border-cream bg-red text-white shadow-fab animate-beckon press active:translate-y-[2px]"
         >
           <ActionIcon size={30} strokeWidth={2.6} aria-hidden />
         </Link>

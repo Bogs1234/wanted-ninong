@@ -170,7 +170,7 @@ export function FeedScreen() {
             )}
           </div>
         ) : (
-          <ul className="flex flex-col gap-3" aria-live="polite">
+          <ul className="stagger flex flex-col gap-3" aria-live="polite">
             {shown.map((s) => (
               <li key={s.id}>
                 <Post

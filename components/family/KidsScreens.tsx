@@ -72,7 +72,7 @@ export function KidsList() {
         </div>
       )}
 
-      <ul className="mt-5 flex flex-col gap-3">
+      <ul className="stagger mt-5 flex flex-col gap-3">
         {kids.map((k) => (
           <li key={k.user_id}>
             <Link

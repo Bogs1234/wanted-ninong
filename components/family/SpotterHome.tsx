@@ -124,7 +124,7 @@ export function SpotterHome() {
             <p className="mt-1 text-[15px] text-muted">They show up here once a ninong accepts the kids’ challenge.</p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="stagger flex flex-col gap-3">
             {rows.map(({ n, status, line }) => (
               <li key={n.user_id}>
                 <Link

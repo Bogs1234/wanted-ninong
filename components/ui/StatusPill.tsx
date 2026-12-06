@@ -20,7 +20,8 @@ export function StatusPill({ status, children, size = "sm", className = "" }: Pr
   const s = styles[status];
   const sz = size === "sm" ? "px-2.5 py-[3px] text-[12px]" : "px-3.5 py-1 text-[15px]";
   return (
-    <span className={`inline-flex items-center rounded-full font-extrabold ${sz} ${s.cls} ${className}`}>
+    // Keyed on status so it pops again when Wanted turns Spotted or Caught.
+    <span key={status} className={`inline-flex animate-pop items-center rounded-full font-extrabold ${sz} ${s.cls} ${className}`}>
       {children ?? s.label}
     </span>
   );

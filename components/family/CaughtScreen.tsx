@@ -99,7 +99,7 @@ export function CaughtScreen() {
       <StaticConfetti />
       <FallingConfetti />
 
-      <h1 className="relative text-center font-display text-[58px] leading-none font-extrabold">HULI KA!</h1>
+      <h1 className="relative animate-stamp text-center font-display text-[58px] leading-none font-extrabold">HULI KA!</h1>
       <div className="relative mt-1 text-center font-display text-[22px] font-bold">You caught {ninong.nickname}!</div>
       <div className="relative mt-2 rounded-full bg-white/18 px-3 py-[5px] text-center text-[14px] font-extrabold">
         {looking.length === 0
@@ -107,7 +107,7 @@ export function CaughtScreen() {
           : `${joinNames(looking)} ${looking.length === 1 ? "is" : "are"} still looking`}
       </div>
 
-      <div className="relative mt-[26px]">
+      <div className="relative mt-[26px] animate-pop [animation-delay:250ms]">
         <Avatar
           {...avatarOf(ninong)}
           santaHat={false}
@@ -115,12 +115,12 @@ export function CaughtScreen() {
           frame="plain"
           className="rounded-full border-[6px] border-white bg-red-dark"
         />
-        <svg aria-hidden viewBox="0 0 46 34" className="absolute -top-9 left-[74px] h-[70px] w-24 rotate-[18deg]">
+        <svg aria-hidden viewBox="0 0 46 34" className="absolute -top-9 left-[74px] h-[70px] w-24 origin-bottom-left rotate-[18deg] animate-sway">
           <path d="M4 28 C10 8, 26 2, 38 10 L30 26 Z" fill="#17603A" />
           <rect x="1" y="24" width="34" height="9" rx="4.5" fill="#FFFFFF" />
           <circle cx="40" cy="10" r="5" fill="#FFFFFF" />
         </svg>
-        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 -rotate-10 rounded-[10px] border-[3px] border-white bg-gold px-4 py-0.5 font-display text-[22px] font-extrabold tracking-[0.14em] text-ink">
+        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 -rotate-10 animate-stamp rounded-[10px] border-[3px] border-white bg-gold [animation-delay:650ms] px-4 py-0.5 font-display text-[22px] font-extrabold tracking-[0.14em] text-ink">
           CAUGHT
         </div>
       </div>

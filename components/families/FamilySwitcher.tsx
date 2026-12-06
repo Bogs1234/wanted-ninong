@@ -96,7 +96,7 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
       )}
 
       {families.length > 0 && (
-        <ul className="flex flex-col gap-3" aria-label="Your families">
+        <ul className="stagger flex flex-col gap-3" aria-label="Your families">
           {families.map((f, i) => {
             const on = f.family_id === chosen?.family_id;
             const badges = newsBadges(f);

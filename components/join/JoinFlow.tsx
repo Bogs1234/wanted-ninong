@@ -169,7 +169,7 @@ export function JoinFlow() {
       <div className="relative mt-[18px] text-[14px] font-extrabold tracking-[0.08em] text-mint">
         YOU’RE INVITED TO
       </div>
-      <h1 className="relative mt-1 text-center font-display text-[44px] leading-none font-extrabold">Wanted: Ninong</h1>
+      <h1 className="relative mt-1 animate-stamp text-center font-display text-[44px] leading-none font-extrabold">Wanted: Ninong</h1>
       <p className="relative mt-2.5 text-center text-[16px] leading-[1.45] text-[#E6F5EC]">
         The Christmas game where the whole family helps the kids find their ninongs!
       </p>

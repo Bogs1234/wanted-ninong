@@ -49,6 +49,155 @@
   --shadow-btn-gold: 0 5px 0 #b26a00;
   --shadow-fab: 0 6px 14px rgba(142, 27, 27, 0.35);
 
+  /*
+   * Motion. Short, bouncy and friendly; everything is switched off for "reduce motion"
+   * at the bottom of this file. Keyframes animate `transform`, which stacks with Tailwind's
+   * own translate-/rotate-/scale- classes (those use separate CSS properties).
+   */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * New screen slides up a little and fades in. Fill "backwards" only: once it ends, no
+   * transform is left on the wrapper, so fixed sheets and sticky navs inside behave normally.
+   */
+  --animate-page: page-in 320ms var(--ease-out-soft) backwards;
+  /* Cards and list rows rise in (use with .stagger on the list). */
+  --animate-rise: rise-in 420ms var(--ease-out-soft) both;
+  /* Pills, badges, small things pop. */
+  --animate-pop: pop-in 380ms var(--ease-bounce) both;
+  /* Big headlines on the special moments (HULI KA!, WANTED, Sighting sent!). */
+  --animate-stamp: stamp-in 560ms var(--ease-bounce) both;
+  /* Bottom sheet and its dimmed background. */
+  --animate-sheet: sheet-up 380ms var(--ease-out-soft) both;
+  --animate-fade: fade-in 240ms ease-out both;
+  /* Toast bubbles up. */
+  --animate-toast: toast-in 320ms var(--ease-bounce) both;
+  /* Current tab icon hops once. */
+  --animate-hop: hop 520ms var(--ease-bounce) both;
+  /* Christmas light bulbs. */
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+  /* Soft "tap me" ring on the big red camera button. */
+  --animate-beckon: beckon 2.6s ease-out infinite;
+  /* Gentle sway for a hat or bell. */
+  --animate-sway: sway 3s ease-in-out infinite;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes stamp-in {
+    0% {
+      opacity: 0;
+      transform: scale(1.8) rotate(-6deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.94) rotate(1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hop {
+    0% {
+      transform: none;
+    }
+    35% {
+      transform: translateY(-6px) scale(1.12);
+    }
+    70% {
+      transform: translateY(1px) scale(0.96);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes beckon {
+    0% {
+      box-shadow:
+        0 6px 14px rgba(142, 27, 27, 0.35),
+        0 0 0 0 rgba(198, 40, 40, 0.45);
+    }
+    70%,
+    100% {
+      box-shadow:
+        0 6px 14px rgba(142, 27, 27, 0.35),
+        0 0 0 16px rgba(198, 40, 40, 0);
+    }
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+
   /* B4 confetti. Only used with motion-safe: */
   --animate-confetti: confetti-fall 3.4s linear infinite;
   @keyframes confetti-fall {
@@ -92,4 +241,45 @@ body {
 /* ...but not inside a light card or sheet that sits in a dark area. */
 .text-white :is(.bg-white, .bg-cream, .bg-paper) :focus-visible {
   outline-color: var(--color-ink);
+}
+
+/* List rows rise in one after another. Put .stagger on the <ul>. */
+.stagger > * {
+  animation: var(--animate-rise);
+}
+.stagger > :nth-child(2) { animation-delay: 60ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 180ms; }
+.stagger > :nth-child(5) { animation-delay: 240ms; }
+.stagger > :nth-child(6) { animation-delay: 300ms; }
+.stagger > :nth-child(n + 7) { animation-delay: 340ms; }
+
+/* Christmas lights: bulbs blink out of step. */
+.lights-bulb {
+  animation: var(--animate-twinkle);
+}
+.lights-bulb:nth-of-type(3n + 2) { animation-delay: -0.8s; }
+.lights-bulb:nth-of-type(3n + 3) { animation-delay: -1.6s; }
+
+/* Anything that can be tapped squishes a little. */
+.press {
+  transition:
+    transform 120ms var(--ease-out-soft),
+    color 200ms ease-out;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+/* "Reduce motion" on the phone: no movement anywhere, things just appear. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

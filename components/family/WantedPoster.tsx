@@ -138,7 +138,7 @@ export function WantedPoster() {
       >
         <Star className="-top-3.5 -left-2.5" />
         <Star className="-top-3.5 -right-2.5" />
-        <h1 className="font-display text-[46px] leading-none font-extrabold tracking-[0.12em] text-red">WANTED</h1>
+        <h1 className="animate-stamp font-display text-[46px] leading-none font-extrabold tracking-[0.12em] text-red">WANTED</h1>
         <div className="text-[13px] font-extrabold tracking-[0.06em] text-red-dark">FOR UNPAID AGUINALDO</div>
         <Avatar {...avatarOf(ninong)} size={120} className="mt-[18px]" />
         <div className="mt-2.5 text-center font-display text-[30px] leading-none font-extrabold">{ninong.nickname}</div>

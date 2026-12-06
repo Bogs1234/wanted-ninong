@@ -54,7 +54,7 @@ export function Landing() {
   return (
     <GreenScreen>
       <Parol width={120} className="relative mt-[70px]" />
-      <h1 className="relative mt-5 text-center font-display text-[44px] leading-none font-extrabold">Wanted: Ninong</h1>
+      <h1 className="relative mt-5 animate-stamp text-center font-display text-[44px] leading-none font-extrabold">Wanted: Ninong</h1>
       <p className="relative mt-3 max-w-[320px] text-center text-[16px] leading-[1.45] text-[#E6F5EC]">
         The Christmas game where the whole family helps the kids find their ninongs!
       </p>

@@ -180,7 +180,7 @@ function HostApprovals() {
           </div>
         )}
 
-        <ul className="flex flex-col gap-3" aria-live="polite">
+        <ul className="stagger flex flex-col gap-3" aria-live="polite">
           {list.map((p) => (
             <li
               key={p.user_id}

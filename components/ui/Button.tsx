@@ -44,7 +44,8 @@ export function buttonClasses({
 }: Pick<Common, "color" | "variant" | "size" | "fullWidth" | "className">) {
   return [
     "inline-flex select-none items-center justify-center gap-2 px-5 font-display font-extrabold leading-none",
-    "transition-[transform,box-shadow] duration-75",
+    // Press: sinks onto its 3D shadow and squishes a touch (scale is separate from translate in Tailwind v4).
+    "transition-[translate,scale,box-shadow] duration-100 ease-out active:scale-[0.98]",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     variant === "primary"
       ? `${primary[color]} active:translate-y-[3px] active:shadow-none`

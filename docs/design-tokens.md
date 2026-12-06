@@ -59,3 +59,27 @@ Avatar fallback colours: `#C62828`, `#17603A`, `#B26A00`, `#5B3B8C`, `#F4B400` (
 | `Sheet` | bottom sheet with handle (family switcher) |
 | `Confetti` | static shapes on Caught (add a light CSS animation; respect reduced motion) |
 | `FamilySwitcher` | family name + chevron in headers, opens `Sheet` |
+
+## Motion
+
+CSS only (no animation library), defined in `app/globals.css`. Short and bouncy, never in the way.
+
+| Class | Where | Feel |
+|---|---|---|
+| `animate-page` | `app/template.tsx`, `app/f/[fid]/template.tsx` | every new screen slides up 14px + fades, 320ms |
+| `stagger` (on a `<ul>`) | home lists, feed, families, approvals | rows rise in one after another, 60ms apart |
+| `animate-pop` | `StatusPill` (re-pops when status changes), Caught avatar | scale 0.6 → 1 with overshoot |
+| `animate-stamp` | HULI KA!, CAUGHT, WANTED, Sighting sent!, Wanted: Ninong | lands like a rubber stamp |
+| `animate-sheet` / `animate-fade` | `Sheet` panel / backdrop | slides up from the bottom |
+| `animate-toast` | `Toast` | bubbles up |
+| `animate-hop` | current `BottomNav` tab icon | hops once when the screen opens |
+| `animate-beckon` | red camera button in the nav | soft pulsing ring |
+| `lights-bulb` | `Lights` bulbs | twinkle out of step |
+| `animate-sway` | Santa hat on Caught | gentle sway |
+| `press` | nav tabs, nav camera button | squish on tap (buttons also squish via `Button`) |
+
+Rules: easing `--ease-bounce` for playful pops, `--ease-out-soft` for movement. With
+"Reduce motion" on, a global rule in `globals.css` stops all movement (things just appear).
+The page wrapper uses fill `backwards` so no transform stays on it (fixed sheets and the
+sticky nav keep working). The phone column has `overflow-x-clip` so stamps never cause
+sideways scrolling.

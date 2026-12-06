@@ -117,7 +117,7 @@ export function InaanakHome() {
         </div>
 
         {accepted.length > 0 && (
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="stagger grid grid-cols-2 gap-3">
             {accepted.map((l) => {
               const n = byId.get(l.ninong_id)!;
               const seen = latest.get(n.user_id);

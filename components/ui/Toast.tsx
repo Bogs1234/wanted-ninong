@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-5">
         {text && (
-          <div key={n} className="max-w-[440px] rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white shadow-lg">
+          <div key={n} className="max-w-[440px] animate-toast rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white shadow-lg">
             {text}
           </div>
         )}

@@ -80,7 +80,7 @@ export function SentScreen() {
     <main className="relative flex min-h-dvh flex-1 flex-col items-center bg-green px-6 pb-7 text-white">
       <Lights on="green" />
       <Wreath />
-      <h1 className="mt-[18px] font-display text-[40px] leading-none font-extrabold">Sighting sent!</h1>
+      <h1 className="mt-[18px] animate-stamp font-display text-[40px] leading-none font-extrabold">Sighting sent!</h1>
       <p className="mt-2 text-center text-[16px] leading-[1.45] font-semibold text-[#E6F5EC]" role="status">
         {kids.length > 0
           ? `${joinNames(kids)} just got the news. Now they can send their “Huli ka!”`

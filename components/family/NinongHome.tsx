@@ -127,7 +127,7 @@ export function NinongHome() {
               : "No inaanaks picked you yet. When they do, you’ll get to say yes here."}
           </div>
         )}
-        <ul className="flex flex-col gap-3">
+        <ul className="stagger flex flex-col gap-3">
           {accepted.map((l) => {
             const kid = byId.get(l.inaanak_id)!;
             const s = KID_STATUS[l.catch_status];
