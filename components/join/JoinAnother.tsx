@@ -10,6 +10,8 @@ import type { MyFamily } from "@/lib/families";
 import type { PictureChoice } from "@/lib/picture";
 import { NICKNAME_MAX, ROLE_INFO, ROLES, rolesLabel, toggleRole, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
+import type { CurrentPlayer } from "@/lib/supabase/players";
+import { SomeoneNewButton } from "./SomeoneNew";
 
 const JOIN_AS: Record<Role, string> = {
   ninong: "Join as their Ninong",
@@ -33,7 +35,9 @@ export function JoinAnother({
   known,
   picture,
   onJoined,
+  me,
 }: {
+  me: CurrentPlayer;
   code: string;
   family: { family_id: string; name: string; host_nickname: string | null };
   known: MyFamily;
@@ -155,6 +159,7 @@ export function JoinAnother({
       <p className="relative mt-3 text-center text-[13px] font-bold text-mint">
         {family.host_nickname ?? "The host"} says yes first. Your picture stays the same.
       </p>
+      <SomeoneNewButton me={me} className="mt-1" />
     </GreenScreen>
   );
 }

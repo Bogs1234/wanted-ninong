@@ -73,6 +73,23 @@ export async function turnOn(): Promise<AlertsState> {
   return "on";
 }
 
+/**
+ * After switching players: alerts follow whoever is playing now (decided Dec 7). Only if alerts
+ * were already on for this phone; never asks for permission.
+ */
+export async function moveAlertsHere(): Promise<void> {
+  if (!supported() || Notification.permission !== "granted") return;
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return;
+  const json = sub.toJSON();
+  await createClient().rpc("save_push_subscription", {
+    sub_endpoint: sub.endpoint,
+    sub_p256dh: json.keys?.p256dh ?? "",
+    sub_auth: json.keys?.auth ?? "",
+  });
+}
+
 /** Stops alerts on this device. */
 export async function turnOff(): Promise<AlertsState> {
   const reg = await navigator.serviceWorker.getRegistration("/");

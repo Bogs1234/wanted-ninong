@@ -77,6 +77,39 @@ all their families come back. Hosts can set or change the password in their prof
 No phone numbers or SMS anywhere (decided Dec 6). Everyone else, kids and other grown-ups,
 opens the family link again and the host approves them again.
 
+## 3b. One phone, several players (switch player)
+
+Many kids have no phone of their own and play on Mama's or Papa's. So one phone can hold
+**several players**, and anyone can switch between them. (Decided Dec 7.)
+
+- **Still one person = one account.** Each player on the phone is their own account, with
+  their own nickname, picture, roles and catches. A kid never plays "inside" a parent's
+  account, so every rule about kids (no location, inaanak alone, Huli ka only from the kid)
+  keeps working as it is.
+- **Who's playing?** The family switcher sheet (E2) gets a top row "Playing as Mika" with the
+  other players on this phone as avatars + nicknames, and **Add someone on this phone**. Tap a
+  player to switch: the app reloads on that player's home. No extra design screen; it reuses
+  the E2 sheet, avatars and buttons.
+- **Adding a kid.** "Add someone on this phone" → pick one of the families this phone already
+  plays in (no code to type; grown-ups on this phone can already see the code) or type a code →
+  A2 nickname + role → A3 picture → **Ask to join**. The host still says yes, same as any
+  new player. The parent is switched to the new player while they fill it in.
+- **Opening a family link on a phone that already plays there** (A1): today it goes straight
+  into the family. It now shows "Playing as Tita Lorna" with **That's me** and **Someone new
+  on this phone**, so a kid can join from a link on a parent's phone.
+- **Host lock** (confirmed Dec 7): switching **into a host** asks for the host password every
+  time. The phone never keeps the host's sign-in while another player is on, so a kid can't
+  approve strangers, remove posts or hide pictures by tapping Papa's avatar. Other grown-ups
+  (no password, rule 5) switch with one tap: family trust (confirmed Dec 7).
+- **Alerts** (confirmed Dec 7): alerts go to **whoever is playing now** on that phone;
+  switching moves them (no new permission prompt). Parked players get no alerts until they
+  switch back. (Not chosen: every player on the phone gets their own alerts; needs a schema
+  change.)
+- **Remove from this phone**: a player can be taken off the phone (asks first). Their account
+  and catches stay, but a kid who is removed can't get back in except by joining again and
+  being approved again (same as "New phone" below).
+- Nothing about who shares a phone is ever sent to the server or shown to the family.
+
 ## 4. Profile pictures
 
 - Optional. Default is a Christmas buddy.

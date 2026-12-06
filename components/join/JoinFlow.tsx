@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { GreenScreen, LoadingScreen, MessageScreen } from "@/components/ui/Screen";
@@ -14,6 +14,7 @@ import type { Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
 import { ensureSignedIn } from "@/lib/supabase/session";
 import { JoinAnother } from "./JoinAnother";
+import { WhoIsThis } from "./SomeoneNew";
 import { PictureStep } from "./PictureStep";
 import { RoleStep } from "./RoleStep";
 import { usePicturePrefill } from "./usePicturePrefill";
@@ -45,7 +46,8 @@ export function JoinFlow() {
       const others = (fams ?? []).filter((f) => f.status === "approved" && f.family_id !== family.family_id);
       const last = lastFamily();
       const known = others.find((f) => f.family_id === last) ?? others[0] ?? null;
-      return { user, family, mine: mine?.[0] ?? null, known };
+      const isHost = (fams ?? []).some((f) => f.is_host);
+      return { user, family, mine: mine?.[0] ?? null, known, isHost };
     },
   });
 
@@ -59,14 +61,21 @@ export function JoinFlow() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Already in (or waiting for) this family? Go straight there.
+  // Already in (or waiting for) this family? Ask who is holding the phone (spec §3b).
   const already = invite.data?.mine;
   const alreadyIn = already && (already.status === "approved" || already.status === "pending");
-  useEffect(() => {
-    if (alreadyIn && invite.data?.family) router.replace(`/f/${invite.data.family.family_id}`);
-  }, [alreadyIn, invite.data?.family, router]);
 
-  if (invite.isPending || alreadyIn) return <LoadingScreen />;
+  if (invite.isPending) return <LoadingScreen />;
+
+  if (alreadyIn && invite.data?.family)
+    return (
+      <WhoIsThis
+        name={already.nickname}
+        familyName={invite.data.family.name}
+        me={{ name: already.nickname, isHost: invite.data.isHost }}
+        onMe={() => router.replace(`/f/${invite.data.family!.family_id}`)}
+      />
+    );
 
   if (invite.isError)
     return (
@@ -110,6 +119,7 @@ export function JoinFlow() {
         known={invite.data.known}
         picture={prefill.data ?? null}
         onJoined={(fid) => router.replace(`/f/${fid}`)}
+        me={{ name: invite.data.known.nickname, isHost: invite.data.isHost }}
       />
     );
 

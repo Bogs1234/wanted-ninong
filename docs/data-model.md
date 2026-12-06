@@ -118,6 +118,39 @@ Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOW
   account. Everyone else (kids and other grown-ups) opens the family link again and the host
   approves them again.
 
+## Several players on one phone (decided Dec 7, `docs/spec.md` §3b)
+
+**Device only. No table, column or RPC links accounts together** (that would tie people
+across families and break rule 1). The server never learns that two players share a phone.
+
+- **Players list** in `localStorage` (`wn:players`, `lib/players.ts`): per player `id`, a
+  display hint (nickname + buddy + Santa hat, never the photo), `hostLogin`, and for non-hosts
+  the saved Supabase session. **A host's tokens are never stored**: only their made-up login
+  name, so switching into a host is `signInWithPassword(hostLogin, password)`.
+- **Switching** (`lib/supabase/players.ts`):
+  1. `refreshSession()` at the moment of switching and save the fresh tokens under the
+     outgoing player. A copy saved earlier is stale (`proxy.ts` refreshes and rotates the
+     cookies), and a fresh one won't be rotated by a request still in flight. (Outgoing host:
+     save nothing. A host with no password can't be parked: there'd be no way back.)
+  2. `refreshSession({ refresh_token })` with the incoming player's saved token. If it
+     fails (token revoked), show "Mika needs to join again" and drop that player from the list.
+  3. Clear the React Query cache and do a **hard navigation** (`location.assign`) so Server
+     Components and `MemberGate` read the new cookies.
+- **Never call `signOut()` when switching.** Its default scope is global and revokes the
+  parked player's session; reusing a rotated refresh token past the reuse window also revokes
+  it. For an anonymous kid that account is then gone for good. Taking a player off the phone
+  only drops their entry from `wn:players`; it never signs anyone out. A parked player is
+  switched in with `refreshSession({ refresh_token })` (always rotates, so a token parked
+  overnight works the same as a fresh one).
+- **Adding a player**: read the chosen family's `invite_code` while still signed in as the
+  current player (the new account can't read `families` until approved), park the current
+  one (step 1), then `signInAnonymously()` directly
+  (not `ensureSignedIn`, which keeps the current session), then the normal join flow. The new
+  player joins **pending**; the host approves as usual.
+- **Alerts** (active player only, decided Dec 7): after a switch, if notification permission is already
+  granted, re-save this phone's push subscription for the new player via
+  `save_push_subscription` (it already moves a shared phone's endpoint to the caller, `0005`).
+
 ## Ninongs as spotters (Dec 6)
 
 A ninong can also spot the other ninongs in his family (`docs/spec.md` §6). **No migration was

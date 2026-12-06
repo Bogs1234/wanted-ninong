@@ -4,11 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { friendlyError } from "@/lib/errors";
-import { cleanCode, newsBadges, roleLine, type MyFamily } from "@/lib/families";
+import { cleanCode, lastFamily, newsBadges, roleLine, type MyFamily } from "@/lib/families";
+import { PlayersOnPhone } from "./PlayersOnPhone";
 import { myFamiliesKey, useMyFamilies } from "./useMyFamilies";
 
 const TILES = ["bg-red", "bg-green", "bg-gold-dark"];
@@ -72,8 +73,17 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
     qc.invalidateQueries({ queryKey: myFamiliesKey });
   }, [qc]);
 
-  const families = q.data?.families ?? [];
+  const families = useMemo(() => q.data?.families ?? [], [q.data]);
   const chosen = families.find((f) => f.family_id === picked) ?? families.find((f) => f.family_id === currentFid);
+
+  // Who is playing now on this phone: their name here, else in the family opened last.
+  const me = useMemo(() => {
+    const here =
+      families.find((f) => f.family_id === currentFid) ??
+      families.find((f) => f.family_id === lastFamily()) ??
+      families[0];
+    return { name: here?.nickname ?? "New player", isHost: families.some((f) => f.is_host) };
+  }, [families, currentFid]);
 
   function open(f: MyFamily) {
     onClose();
@@ -83,6 +93,8 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
   return (
     <>
       <p className="-mt-1.5 text-[14px] font-semibold text-muted">Each family has its own game. Photos never mix.</p>
+
+      {q.data?.user && <PlayersOnPhone userId={q.data.user.id} families={families} currentFid={currentFid} me={me} />}
 
       {q.isPending && (
         <p className="py-6 text-center font-bold text-muted" role="status">

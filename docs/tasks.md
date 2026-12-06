@@ -78,6 +78,19 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] **Check (local):** supabase-js script (13 checks: password saved at once, 7-char refused, lookup null before a password, code any case, same account + families back, wrong password refused, unknown/junk code null, 11th lookup refused, tries table unreadable, SMS sign-in off); create → password → restore with wrong + right password at 390px in the browser
 - [ ] **Check:** on the hosted project, a new host password works on a second real phone (needs Confirm email off there)
 
+## Switch player: kids on a parent's phone (proposed Dec 7, spec §3b)
+- [x] Host lock by host password (yes, Dec 7)
+- [x] One-tap switch for other grown-ups (yes, Dec 7)
+- [x] Alerts for the active player only (Dec 7)
+- [x] `lib/players.ts` (list logic, `lib/players.test.ts`) + `lib/supabase/players.ts`: players list in `localStorage` (`wn:players`), park the current player with a fresh `refreshSession()` (so nothing rotates the saved token), `setSession` the next one, never `signOut()`
+- [x] E2 sheet (`components/families/PlayersOnPhone.tsx`): "Playing as …", "Switch to …" (lock icon for a host), **Add someone on this phone**, take a player off this phone (asks first)
+- [x] Add a player: read the family code as the current player → park → `signInAnonymously()` → `/join/CODE` (A1 → A2 → A3 → pending); a host without a password is asked to set one first (else they could never come back)
+- [x] A1 on a phone already in that family: "Playing as …" with **That's me** / **Not … ? Someone new on this phone** (`components/join/SomeoneNew.tsx`); same link on E1 (JoinAnother)
+- [x] Host lock: switching into a host asks for the host password (`signInWithPassword` with the stored login name, no code lookup); host tokens never stored
+- [x] Alerts follow the player: `moveAlertsHere()` re-saves the push subscription after a switch when permission is already granted
+- [x] **Check (local, Dec 7):** at 375px: host creates family → Add someone → Mika joins (pending) → wrong host password refused (still Mika) → right password → host approves → one-tap switch to Mika → Mika's Watch List; `wn:players` keeps no host sign-in; A1 shows "That's me / Someone new". Alerts after a switch and token age > 1h not tried yet
+- [ ] **Check:** on a real phone, add a kid, host approves, kid catches a ninong, switch back to parent
+
 ## Phase 7: Polish (Dec 20–24)
 - [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)
 - [x] Empty states (no ninongs yet, no sightings yet) with friendly copy — most existed; added feed "No ninongs in the game yet" and Family tab "It's just you so far"
