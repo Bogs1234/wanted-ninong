@@ -53,7 +53,7 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] **Check:** two inaanaks, one ninong: poster only turns Caught after both are surrendered to (Jun with 3 kids: stayed "1 of 3" after a partial surrender, Caught at 3 of 3; `e2e3.mjs catching`: 15 checks)
 
 ## Phase 5: Notifications (Dec 15–16)
-- [x] VAPID keys; subscribe after the user taps "Turn on alerts" (never on page load) — Alerts screen for every role (bell on inaanak/spotter homes, tab for ninongs) + on the waiting screen; iPhone outside the Home Screen gets the "Add to Home Screen" tip instead; blocked/unsupported states
+- [x] VAPID keys; subscribe after the user taps "Turn on alerts" (never on page load) — Alerts screen for every role (bell at the top right of every home; the ninong nav has Me after Hiding rules instead, Dec 7) + on the waiting screen; iPhone outside the Home Screen gets the "Add to Home Screen" tip instead; blocked/unsupported states
 - [x] `supabase/functions/push`: send to recipients per `docs/spec.md` §9; quiet hours 10 PM–7 AM Asia/Manila (outbox + 7 AM `pg_cron` flush; hidden/undone alerts dropped)
 - [x] Database webhooks for sightings, godchild_links, memberships (migration `0005`, `pg_net` triggers; sighting alert fires when the photo is attached)
 - [x] **Check (local):** supabase-js script `e2e5.mjs` (78 checks: recipients per event, two families never mix, pending/removed/outsider get nothing, quiet hours queue + 7 AM send + drops, VAPID-signed encrypted requests, subscription RLS + endpoint check); "Turn on alerts" tested at 390px

@@ -61,12 +61,21 @@ export function NinongHome() {
     <main className="flex min-h-dvh flex-1 flex-col">
       <header className="relative rounded-b-[28px] bg-gold-dark px-5 pb-5 text-white">
         <Lights on="gold" />
-        <FamilySwitchButton
-          fid={fid}
-          name={me.family_name}
-          iconSize={16}
-          className="mt-11 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-[14px] font-extrabold"
-        />
+        <div className="mt-11 flex items-center gap-3">
+          <FamilySwitchButton
+            fid={fid}
+            name={me.family_name}
+            iconSize={16}
+            className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-[14px] font-extrabold"
+          />
+          <Link
+            href={`/f/${fid}/alerts`}
+            aria-label="Alerts"
+            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20"
+          >
+            <Bell size={22} strokeWidth={2} aria-hidden />
+          </Link>
+        </div>
         <h1 className="mt-2.5 font-display text-[30px] leading-[1.05] font-extrabold">Hi, {me.nickname}!</h1>
         <div className="text-[15px] font-bold text-paper">{progressText}</div>
         {total > 0 && (

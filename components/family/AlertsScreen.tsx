@@ -29,7 +29,7 @@ export function AlertsScreen() {
     <main className="relative flex min-h-dvh flex-1 flex-col bg-cream">
       <Lights on="cream" />
       <header className="flex items-center gap-3 px-5 pt-[38px] pb-2.5">
-        {me.role !== "ninong" && <BackButton href={`/f/${fid}`} />}
+        <BackButton href={`/f/${fid}`} />
         <div className="min-w-0">
           <h1 className="font-display text-[28px] leading-tight font-extrabold text-red-dark">Alerts</h1>
           <p className="truncate text-[14px] font-bold text-muted">{me.family_name}</p>
