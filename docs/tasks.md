@@ -8,7 +8,7 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] Next.js + TypeScript + Tailwind; tokens from `docs/design-tokens.md`; Baloo 2 + Nunito
 - [x] Local Supabase stack; apply `supabase/migrations/0001_init.sql`
 - [x] Hosted Supabase project `ezqdbrkqvsupmhdrntug`, linked; `npx supabase db push --remote` applied 0001–0009 (Dec 6). Hosted gives tables no access by default, so `0009` grants it explicitly and local now has `auto_expose_new_tables = false` to match: **every new table needs its own grant**. Checked: same table access, functions, cron jobs and private photo buckets as local
-- [ ] Push alerts on hosted: deploy `supabase/functions/push`, set its secrets (VAPID keys, webhook secret) and the vault secrets `push_url` / `push_secret` (none set yet)
+- [x] Push alerts on hosted (Dec 6): `push` function deployed; new VAPID pair (the Phase 5 private key was never kept) + webhook secret set as function secrets and Vault `push_url` / `push_secret`, private values never printed or saved; public key in `lib/push-public-key.ts`. Checked: function refuses calls without the secret (401), database → function call answers 200
 - [x] Enable **Anonymous sign-ins** (local, `supabase/config.jsonc`); Phone/SMS off (host password instead, Dec 6)
 - [ ] Hosted project auth: **Anonymous sign-ins** on, **Email** provider on with **Confirm email off**, minimum password length **8**, **Phone** off (no SMS provider needed)
 - [x] Generate types (`lib/database.types.ts`); browser + server Supabase clients
