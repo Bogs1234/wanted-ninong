@@ -11,6 +11,7 @@ import { LoadingScreen, MessageScreen } from "@/components/ui/Screen";
 import { friendlyError } from "@/lib/errors";
 import { savePicture, type PictureChoice } from "@/lib/picture";
 import { HostPasswordCard, RecoveryNote } from "./HostPasswordCard";
+import { MyRolesCard } from "./MyRolesCard";
 import { useBackHref } from "./useBackHref";
 
 /**
@@ -85,6 +86,9 @@ export function ProfileScreen() {
       busy={busy}
       error={error}
     >
+      {here?.status === "approved" && (
+        <MyRolesCard fid={here.family_id} familyName={here.family_name} roles={here.roles} />
+      )}
       {families.some((f) => f.is_host && f.status === "approved") ? <HostPasswordCard /> : <RecoveryNote />}
     </PictureStep>
   );

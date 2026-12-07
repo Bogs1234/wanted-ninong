@@ -62,8 +62,14 @@ export function ChangeRolesScreen() {
     router.push(`/f/${fid}`);
   }
 
+  // Opened from the Family tab or from Me: go back where they came from.
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push(back);
+  }
+
   function next() {
-    if (sameRoles(roles, start) && nickname.trim() === me.nickname) return router.push(back);
+    if (sameRoles(roles, start) && nickname.trim() === me.nickname) return goBack();
     if (dropsInaanak(start, roles) && hunts > 0) return setConfirm(true);
     save();
   }
@@ -89,7 +95,7 @@ export function ChangeRolesScreen() {
             ? "The kids already challenged you, so you stay a Ninong here. You can still add or remove Relative and Friend."
             : "Grown-ups can pick more than one. An Inaanak plays as just an Inaanak. Your other families don’t change."
         }
-        onBack={() => router.push(back)}
+        onBack={goBack}
         onNext={next}
         nextLabel={busy ? "One moment..." : "Save"}
         nextHint={null}

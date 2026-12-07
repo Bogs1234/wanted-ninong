@@ -97,6 +97,7 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] `/f/[fid]/roles` (reuses A2 `RoleStep`), "Change my roles" on your own row in the Family tab; a challenged Ninong sees Ninong locked; a kid dropping Inaanak with hunts is asked first
 - [x] **Check (local SQL, Dec 7, rolled back):** challenged ninong can't drop Ninong or switch to Inaanak but can swap Relative ↔ Friend; unchallenged ninong → Inaanak ok; "Not this year"-only ninong can drop Ninong; host → Inaanak ok; kid hunting → Relative removes the hunt, keeps declined; kid who caught → Friend keeps the catch; Inaanak + Friend refused; blank name refused; outsider refused
 - [ ] **Check:** the screen in the browser at 390px and on a real phone (home switches after a change; Ninong lock; confirm sheet)
+- [x] Ninongs have no Family tab: Me (`/me?from=<fid>`) has a "My roles" card with "Change my roles" for that family, for every role
 - [x] A host playing alone gets "Change my roles" in the "It's just you so far" card (the member rows only show with 2+ players)
 
 ## Phase 7: Polish (Dec 20–24)
