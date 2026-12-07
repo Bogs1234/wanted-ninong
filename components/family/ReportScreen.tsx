@@ -37,6 +37,16 @@ export function spottableNinongs(members: Member[], links: { ninong_id: string; 
   );
 }
 
+/**
+ * Chips on C2: the ninongs I can spot, plus myself first when I'm a ninong in the game here,
+ * so I can post where I am on purpose ("Pa-huli", Dec 7).
+ */
+export function reportChoices(members: Member[], links: { ninong_id: string; inaanak_id: string; status: string }[], me: string) {
+  const self = spottableNinongs(members, links, "").find((n) => n.user_id === me);
+  const others = spottableNinongs(members, links, me);
+  return self ? [self, ...others] : others;
+}
+
 /** C2 "Ninong spotted!" (design/screens/Report.dc.html). */
 export function ReportScreen() {
   const { fid, userId, me } = useMembership();
@@ -69,7 +79,7 @@ export function ReportScreen() {
 
   if (members.isPending || links.isPending) return <LoadingScreen />;
 
-  const ninongs = spottableNinongs(members.data ?? [], links.data ?? [], userId);
+  const ninongs = reportChoices(members.data ?? [], links.data ?? [], userId);
   if (ninongs.length === 0)
     return (
       <MessageScreen
@@ -84,6 +94,8 @@ export function ReportScreen() {
     );
 
   const chosen = ninongs.find((n) => n.user_id === who) ?? null;
+  // Posting myself: no safe-place check and no location read (it's my own choice where I say I am).
+  const self = chosen?.user_id === userId;
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -102,7 +114,7 @@ export function ReportScreen() {
 
   async function send() {
     if (!chosen) return setError("Who did you see? Tap his picture first.");
-    if (!photo) return setError("Snap a photo of Ninong first.");
+    if (!photo) return setError(self ? "Snap a photo first." : "Snap a photo of Ninong first.");
     const problem = placeProblem(place);
     if (problem) return setError(problem);
 
@@ -112,7 +124,7 @@ export function ReportScreen() {
     try {
       // Safe places: grown-up spotters share their spot once, right now, for the check only.
       // It is never stored. Kids are never asked. If the phone says no, the post still goes.
-      const spot = me.role === "inaanak" ? null : await readLocation(8000);
+      const spot = me.role === "inaanak" || self ? null : await readLocation(8000);
       const at = spot && isSpot(spot) ? { spotter_lat: spot.lat, spotter_lng: spot.lng } : {};
       const { data: sid, error: postErr } = await supabase.rpc("post_sighting", {
         fid,
@@ -140,7 +152,9 @@ export function ReportScreen() {
       const msg = String((e as { message?: unknown })?.message ?? e);
       setError(
         msg.includes("OFF_DUTY")
-          ? `${chosen.nickname} is off duty muna. Let him rest and try again later!`
+          ? self
+            ? "You're off duty muna. Turn it off in Hiding rules first."
+            : `${chosen.nickname} is off duty muna. Let him rest and try again later!`
           : msg.includes("SAFE_PLACE")
             ? `This is one of ${chosen.nickname}’s safe places. Let him rest!`
             : msg.includes("SLOW_DOWN")
@@ -164,7 +178,7 @@ export function ReportScreen() {
         >
           <X size={20} strokeWidth={2.6} aria-hidden />
         </Link>
-        <h1 className="font-display text-[22px] font-extrabold text-red-dark">Ninong spotted!</h1>
+        <h1 className="font-display text-[22px] font-extrabold text-red-dark">{self ? "Pa-huli!" : "Ninong spotted!"}</h1>
         <div className="w-11" />
       </div>
 
@@ -179,7 +193,7 @@ export function ReportScreen() {
                   key={n.user_id}
                   type="button"
                   aria-pressed={on}
-                  aria-label={n.nickname}
+                  aria-label={n.user_id === userId ? "Me" : n.nickname}
                   onClick={() => {
                     setWho(n.user_id);
                     setError(null);
@@ -189,7 +203,9 @@ export function ReportScreen() {
                   }`}
                 >
                   <Avatar {...avatarOf(n)} santaHat={false} size={44} frame="plain" />
-                  <span className="w-full truncate px-1 text-center text-[12px] font-extrabold">{shortName(n.nickname)}</span>
+                  <span className="w-full truncate px-1 text-center text-[12px] font-extrabold">
+                    {n.user_id === userId ? "Me" : shortName(n.nickname)}
+                  </span>
                 </button>
               );
             })}
@@ -206,7 +222,7 @@ export function ReportScreen() {
           >
             {preview ? (
               <>
-                <img src={preview} alt="Your photo of Ninong" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={preview} alt={self ? "Your photo" : "Your photo of Ninong"} className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[13px] font-extrabold text-red">
                   <Camera size={16} strokeWidth={2.4} aria-hidden />
                   Change photo
@@ -231,13 +247,13 @@ export function ReportScreen() {
           </label>
           <div className="mt-2 flex items-center gap-2 rounded-xl bg-spotted-bg px-3 py-2 text-[13px] font-bold text-spotted-fg">
             <Star />
-            Only Ninong in the photo, please. No strangers!
+            {self ? "Only you in the photo, please. No strangers!" : "Only Ninong in the photo, please. No strangers!"}
           </div>
         </section>
 
         <section>
           <label htmlFor={placeId} className={sectionTitle}>
-            3. Where did you see him?
+            {self ? "3. Where are you?" : "3. Where did you see him?"}
           </label>
           <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-2 border-green bg-white px-3.5 focus-within:outline-3 focus-within:outline-ink">
             <MapPin size={20} strokeWidth={2.4} className="flex-none text-green" aria-hidden />
@@ -260,7 +276,7 @@ export function ReportScreen() {
 
         <section>
           <label htmlFor={noteId} className={sectionTitle}>
-            4. What is he doing?{" "}
+            {self ? "4. A clue for your inaanaks" : "4. What is he doing?"}{" "}
             <span className="font-body text-[13px] font-bold text-muted">(optional)</span>
           </label>
           <textarea
@@ -269,7 +285,7 @@ export function ReportScreen() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={NOTE_MAX}
-            placeholder="Hiding behind the ref again!"
+            placeholder={self ? "Near the Christmas tree. Hanapin n'yo ako!" : "Hiding behind the ref again!"}
             className="w-full resize-none rounded-2xl border-2 border-line bg-white px-3.5 py-2.5 text-[15px] font-semibold placeholder:text-muted/70"
           />
           {note.length > NOTE_MAX - 40 && (
@@ -290,13 +306,13 @@ export function ReportScreen() {
           <Lock size={14} strokeWidth={2.6} aria-hidden />
           Only {me.family_name} can see this
         </div>
-        {me.role !== "inaanak" && (
+        {me.role !== "inaanak" && !self && (
           <p className="text-center text-[12px] font-bold text-muted">
             We check your location once when you send, to respect Ninong’s safe places. It’s never saved.
           </p>
         )}
         <Button fullWidth onClick={send} disabled={busy || processing} icon={<Send size={22} strokeWidth={2.4} aria-hidden />}>
-          {busy ? "Sending..." : "Send Sighting!"}
+          {busy ? "Sending..." : self ? "Tell my inaanaks!" : "Send Sighting!"}
         </Button>
       </div>
     </main>

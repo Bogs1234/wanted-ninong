@@ -127,7 +127,9 @@ export function CaughtScreen() {
 
       {s && (
         <div className="relative mt-5 text-center text-[15px] font-bold text-[#FFE3E3]">
-          Spotted by {spotter?.nickname ?? "someone"} at {s.place_name}
+          {s.spotter_id === s.ninong_id
+            ? `He told everyone he was at ${s.place_name}`
+            : `Spotted by ${spotter?.nickname ?? "someone"} at ${s.place_name}`}
         </div>
       )}
 

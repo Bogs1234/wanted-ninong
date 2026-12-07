@@ -225,7 +225,9 @@ export function WantedPoster() {
               >
                 <Avatar {...(spotter ? avatarOf(spotter) : { name: "?" })} santaHat={false} size={36} frame="plain" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-extrabold">{spotter?.nickname ?? "Someone"} spotted him</div>
+                  <div className="truncate text-[14px] font-extrabold">
+                    {s.spotter_id === s.ninong_id ? "He said where he is!" : `${spotter?.nickname ?? "Someone"} spotted him`}
+                  </div>
                   <div className="truncate text-[12px] text-muted">
                     {s.place_name} · {timeAgo(s.created_at, now)}
                   </div>

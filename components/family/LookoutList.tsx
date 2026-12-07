@@ -33,10 +33,10 @@ export function lookoutRows(members: Member[], links: GodchildLink[], sightings:
 export type LookoutRow = ReturnType<typeof lookoutRows>[number];
 
 /** Big red "Snap him!" card (Spotter.dc.html). */
-export function SnapCard({ fid, title, sub }: { fid: string; title: string; sub: string }) {
+export function SnapCard({ fid, title, sub, ninong }: { fid: string; title: string; sub: string; ninong?: string }) {
   return (
     <Link
-      href={`/f/${fid}/report`}
+      href={`/f/${fid}/report${ninong ? `?ninong=${ninong}` : ""}`}
       className="flex items-center gap-3.5 rounded-[22px] bg-red p-4 text-white shadow-btn-red active:translate-y-[3px] active:shadow-none"
     >
       <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-white text-red">

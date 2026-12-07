@@ -132,7 +132,9 @@ export function NinongHome() {
               </span>
               {huliSighting && (
                 <span className="block text-[13px] font-bold text-[#FFE3E3]">
-                  {huliSpotter?.nickname ?? "Someone"} spotted you at {huliSighting.place_name}
+                  {huliSighting.spotter_id === userId
+                    ? `You posted that you're at ${huliSighting.place_name}`
+                    : `${huliSpotter?.nickname ?? "Someone"} spotted you at ${huliSighting.place_name}`}
                 </span>
               )}
             </span>
@@ -167,7 +169,14 @@ export function NinongHome() {
           })}
         </ul>
 
-        {/* A ninong can also spot the OTHER ninongs here, like a relative (C1/C2). Never himself. */}
+        {/* Pa-huli (Dec 7): once he's in the game, he can tell his inaanaks where he is. */}
+        {accepted.length > 0 && caught < total && (
+          <div className="mt-1">
+            <SnapCard fid={fid} ninong={userId} title="Pa-huli? Post where you are" sub="Your inaanaks will know right away" />
+          </div>
+        )}
+
+        {/* A ninong can also spot the OTHER ninongs here, like a relative (C1/C2). */}
         {lookout.length > 0 && (
           <>
             <div className="mt-3">

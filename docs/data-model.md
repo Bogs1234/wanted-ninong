@@ -73,7 +73,7 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `regenerate_invite_code(fid)` | host | new code (old links stop working) |
 | `request_ninong(fid, ninong, inaanak?)` | inaanak, or host for a kid | creates a *requested* link |
 | `answer_challenge(fid, accept, inaanaks?)` | ninong | accept/decline requests |
-| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | any approved member, any role (a ninong spots the *other* ninongs); never yourself (`you cannot spot yourself`) | checks: link accepted, not off duty, ≤10/hour, then (only if lat/lng given) ≤10 location checks/hour and not in a safe place; returns id, or **NULL inside a safe place** (not raised, so the counted check is kept; the app shows the SAFE_PLACE message) (`0007`) |
+| `post_sighting(fid, ninong, place, note?, lat?, lng?)` | any approved member, any role (a ninong spots the *other* ninongs, or posts himself: "Pa-huli", `0014`, no safe-place check for his own post) | checks: link accepted, not off duty, ≤10/hour, then (only if lat/lng given) ≤10 location checks/hour and not in a safe place; returns id, or **NULL inside a safe place** (not raised, so the counted check is kept; the app shows the SAFE_PLACE message) (`0007`) |
 | `add_safe_place(label, lat, lng, radius?)` | approved ninong who is not an inaanak anywhere (`NINONGS_ONLY`) | saves a safe place for yourself, rounded to ~100 m; max 3 (`TOO_MANY_PLACES`) (`0007`) |
 | `remove_safe_place(pid)` | owner | deletes one of your safe places (`0007`) |
 | `set_sighting_photo(sid, path)` | spotter | attaches the uploaded photo |
@@ -177,9 +177,17 @@ A ninong can also spot the other ninongs in his family (`docs/spec.md` §6). **N
 needed**: none of the posting steps checks the role. `post_sighting` only needs an approved
 member and refuses `ninong = auth.uid()`; the `sightings/{fid}/{sid}.jpg` upload policy and
 `set_sighting_photo` only check that you are that post's spotter; `reactions` only check
-membership. Everything stays scoped to one family. The app keeps him out of his own ninong
-chips and lookout list (`spottableNinongs(..., me)`), so the only path to "spot yourself" is a
-crafted call, which the server rejects.
+membership. Everything stays scoped to one family. The app keeps him out of his own lookout
+list (`spottableNinongs(..., me)`).
+
+## A ninong posts himself, "Pa-huli" (Dec 7, `0014`)
+
+`post_sighting` no longer refuses `ninong = auth.uid()`. The usual check still applies (approved,
+Ninong role, at least one accepted link here), and so do off duty (`OFF_DUTY`) and the
+10-per-hour limit. For his own post the safe-place block is skipped and nothing is written to
+`sighting_checks`; the app doesn't read his location. The row is an ordinary sighting with
+`spotter_id = ninong_id`, so the photo upload, push, Huli ka and hiding work unchanged. C2 lists
+him first as **Me** (`reportChoices` in `ReportScreen.tsx`).
 
 ## Photo upload flow
 

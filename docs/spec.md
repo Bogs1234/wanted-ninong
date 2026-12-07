@@ -172,8 +172,20 @@ Inaanaks can also post sightings (same screen as spotters).
 - **Ninongs spot too** (decided Dec 6, replaces "he doesn't post sightings"): a ninong uses the
   same C2/C3 screens to snap the **other** ninongs in his family, with the same off-duty,
   safe-place and rate-limit checks. He is a grown-up, so the one-time location check applies.
-  He never appears in his own ninong chips or lookout list, and the server refuses a post of
-  himself. No separate role: every ninong gets this automatically.
+  He never appears in his own lookout list. No separate role: every ninong gets this
+  automatically.
+- **Pa-huli: a ninong posts himself** (decided Dec 7, replaces "the server refuses a post of
+  himself"): a ninong in the game here (at least one accepted inaanak) can post where he is, on
+  purpose, to give his inaanaks a chance. On C2 he is the first chip, labelled **Me**; his home
+  has a **Pa-huli? Post where you are** card (until every inaanak here caught him). Copy on C2
+  switches to him ("Where are you?", "A clue for your inaanaks", **Tell my inaanaks!**).
+  - It is a normal sighting: his inaanaks get the push, his poster turns *Spotted*, and they can
+    send **Huli ka!** from it. Same rate limit.
+  - **Off duty still blocks it** ("You're off duty muna. Turn it off in Hiding rules first.").
+  - **No location check**: his own post skips the safe-place check, so his phone's location is
+    not asked for.
+  - The feed shows it as "Ninong Jun says “Hanapin n’yo ako!”" (not "Jun spotted Jun"); he
+    removes it with **Remove my post** (same as hiding, so any Huli ka from it is cancelled).
 - **Everyone can snap** (decided Dec 7): every role has the round red camera button in the
   middle of the bottom nav, ninongs included, so anyone can help the inaanaks find their
   ninongs. The ninong nav is Home, Sightings, [camera], Alerts, Hiding rules; his Families

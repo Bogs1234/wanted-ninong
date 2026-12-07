@@ -158,17 +158,15 @@ export function FeedScreen() {
                     : "Nobody has spotted a ninong yet."
                 : `${filter ? "Nobody has spotted him yet." : "Nobody has spotted a ninong yet."} Be the first!`}
             </p>
-            {/* A ninong can snap the other ninongs too, never himself. */}
-            {filter !== userId && (!isNinong || chips.some((n) => n.user_id !== userId)) && (
-              <Button
-                href={`/f/${fid}/report${filter ? `?ninong=${filter}` : ""}`}
-                size="md"
-                className="mt-4"
-                icon={<Camera size={20} strokeWidth={2.4} aria-hidden />}
-              >
-                Snap a sighting
-              </Button>
-            )}
+            {/* Anyone in the game can snap; a ninong can also post where he is (Pa-huli). */}
+            <Button
+              href={`/f/${fid}/report${filter ? `?ninong=${filter}` : ""}`}
+              size="md"
+              className="mt-4"
+              icon={<Camera size={20} strokeWidth={2.4} aria-hidden />}
+            >
+              {filter && filter === userId ? "Post where you are" : "Snap a sighting"}
+            </Button>
           </div>
         ) : (
           <ul className="stagger flex flex-col gap-3" aria-live="polite">
@@ -247,6 +245,8 @@ function Post({
   onReport: () => void;
 }) {
   const spotterName = spotter?.nickname ?? "Someone";
+  // Pa-huli: the ninong posted where he is himself.
+  const ownPost = s.spotter_id === s.ninong_id;
   const hasPhoto = !!s.photo_path;
   const huli = tally?.huli ?? 0;
   const haha = tally?.haha ?? 0;
@@ -256,14 +256,22 @@ function Post({
 
   return (
     <article
-      aria-label={`${spotterName} spotted ${ninong.nickname}`}
+      aria-label={ownPost ? `${ninong.nickname} says where he is` : `${spotterName} spotted ${ninong.nickname}`}
       className="rounded-[22px] border-2 border-line bg-white p-3"
     >
       <div className="flex items-center gap-2.5">
         <Avatar {...(spotter ? avatarOf(spotter) : { name: "?" })} santaHat={false} size={40} frame="plain" />
         <div className="min-w-0 flex-1">
           <div className="text-[15px] leading-snug font-extrabold">
-            {spotterName} spotted <span className="text-red">{ninong.nickname}</span>
+            {ownPost ? (
+              <>
+                <span className="text-red">{ninong.nickname}</span> says “Hanapin n’yo ako!”
+              </>
+            ) : (
+              <>
+                {spotterName} spotted <span className="text-red">{ninong.nickname}</span>
+              </>
+            )}
           </div>
           <div className="flex items-start gap-1 text-[12px] font-bold text-muted">
             <MapPin size={13} strokeWidth={2.6} aria-hidden className="mt-[2px] flex-none" />
@@ -275,7 +283,7 @@ function Post({
         {host || self ? (
           <button
             type="button"
-            aria-label={self ? "Not me! Remove this photo" : "Hide this post"}
+            aria-label={self ? (ownPost ? "Remove my post" : "Not me! Remove this photo") : "Hide this post"}
             onClick={onReport}
             className="-mt-1 -mr-1 flex h-11 w-11 flex-none items-center justify-center self-start rounded-full text-muted"
           >
@@ -427,7 +435,14 @@ function HideSheet({
   };
 
   return (
-    <Sheet open={!!sighting} onClose={close} title={self ? "Not you in this photo?" : "Hide this post?"}>
+    <Sheet open={!!sighting} onClose={close} title={
+        self
+          ? sighting && sighting.spotter_id === sighting.ninong_id
+            ? "Remove your post?"
+            : "Not you in this photo?"
+          : "Hide this post?"
+      }
+    >
       {sighting && (
         <>
           <p className="text-[15px] text-muted">

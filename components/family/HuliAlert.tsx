@@ -161,7 +161,9 @@ export function HuliAlert() {
         {sighting ? (
           <>
             <div className="mt-2.5 text-[15px] font-extrabold">
-              {spotter?.nickname ?? "Someone"} spotted you at {sighting.place_name}
+              {sighting.spotter_id === sighting.ninong_id
+                ? `You posted that you're at ${sighting.place_name}`
+                : `${spotter?.nickname ?? "Someone"} spotted you at ${sighting.place_name}`}
             </div>
             <div className="text-[13px] font-bold text-muted">{timeAgo(sighting.created_at, now)}</div>
           </>
@@ -194,7 +196,7 @@ export function HuliAlert() {
             onClick={() => setConfirming(true)}
             className="flex h-[52px] items-center justify-center rounded-[20px] border-[3px] border-white font-display text-[17px] font-extrabold"
           >
-            Not me! Remove this photo
+            {sighting.spotter_id === sighting.ninong_id ? "Remove my post" : "Not me! Remove this photo"}
           </button>
         )}
       </div>
