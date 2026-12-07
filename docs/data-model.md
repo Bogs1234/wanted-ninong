@@ -82,6 +82,7 @@ is "Caught" when every accepted link for that ninong in that family is `surrende
 | `send_huli(fid, ninong)` | inaanak | caller must be an approved member and the ninong approved here (`0004`); needs a visible sighting in the last 24h; records which post (`huli_sighting`) |
 | `surrender(fid, inaanaks?)` | ninong | surrenders to all (or listed) pending huli |
 | `update_my_nickname`, `leave_family` | member | |
+| `update_my_roles(fid, roles[], nick)` | approved member, own row | changes your roles + nickname in this family, any roles (same rules as joining); a Ninong with a requested/accepted link can't drop Ninong (`NINONG_CHALLENGED`); dropping Inaanak deletes your open requests and uncaught links as a kid (surrendered ones stay). `post_sighting` now also needs the Ninong role (`0012`) |
 | `save_push_subscription(endpoint, p256dh, auth)` | signed in | saves this phone's push subscription for the caller; endpoint must be a real browser push service (Google, Mozilla, Apple, Microsoft); a shared phone moves to the new player (`0005`) |
 | `push_take_due(at)` | service role only | claims due outbox rows; drops rows that no longer make sense (`0005`) |
 | `remove_member(fid, member)` | host | sets an approved/pending member to *removed* in this family only; never the host (`0007`) |

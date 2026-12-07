@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ImageOff, Image as ImageIcon, UserMinus } from "lucide-react";
+import { ImageOff, Image as ImageIcon, Pencil, UserMinus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -94,6 +95,13 @@ export function MembersScreen() {
                 Invite family
               </Button>
             )}
+            <Link
+              href={`/f/${fid}/roles`}
+              className="mt-2.5 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-line text-[13px] font-extrabold text-green"
+            >
+              <Pencil size={16} strokeWidth={2.4} aria-hidden />
+              Change my roles
+            </Link>
           </div>
         )}
 
@@ -129,6 +137,15 @@ export function MembersScreen() {
                           </div>
                         </div>
                       </div>
+                      {m.user_id === userId && (
+                        <Link
+                          href={`/f/${fid}/roles`}
+                          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-line text-[13px] font-extrabold text-green"
+                        >
+                          <Pencil size={16} strokeWidth={2.4} aria-hidden />
+                          Change my roles
+                        </Link>
+                      )}
                       {me.is_host && !m.is_host && m.user_id !== userId && (
                         <div className="flex gap-2">
                           {m.pictureHidden ? (

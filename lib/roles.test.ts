@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { hasRole, isSpotterRole, rolesLabel, toggleRole } from "./roles";
+import { dropsInaanak, hasRole, isSpotterRole, lockedRolesFor, rolesLabel, sameRoles, toggleRole } from "./roles";
+
+describe("changing roles after joining", () => {
+  it("lets anyone switch unless a challenged Ninong", () => {
+    expect(lockedRolesFor(["inaanak"], false)).toEqual([]);
+    expect(lockedRolesFor(["ninong", "relative"], false)).toEqual([]);
+    expect(lockedRolesFor(["relative"], true)).toEqual([]);
+    expect(lockedRolesFor(["ninong", "relative"], true)).toEqual(["ninong", "inaanak"]);
+  });
+
+  it("spots dropping Inaanak", () => {
+    expect(dropsInaanak(["inaanak"], ["relative"])).toBe(true);
+    expect(dropsInaanak(["inaanak"], ["inaanak"])).toBe(false);
+    expect(dropsInaanak(["relative"], ["inaanak"])).toBe(false);
+  });
+
+  it("ignores order", () => {
+    expect(sameRoles(["ninong", "relative"], ["relative", "ninong"])).toBe(true);
+    expect(sameRoles(["ninong"], ["ninong", "friend"])).toBe(false);
+  });
+});
 
 describe("toggleRole", () => {
   it("adds and removes grown-up roles", () => {

@@ -469,6 +469,9 @@ isOneToOne: false
                            },
 "update_my_nickname":
 { Args: { "fid": string,"nick": string }; Returns: undefined
+                           },
+"update_my_roles":
+{ Args: { "fid": string,"my_roles": (Database["public"]['Enums']["member_role"])[],"nick": string }; Returns: undefined
                            }
           }
           Enums: {

@@ -8,6 +8,8 @@ const MESSAGES: Record<string, string> = {
   NO_RECENT_SIGHTING: "Someone needs to spot him first!",
   INAANAK_ALONE: "An Inaanak plays as just an Inaanak. Pick Inaanak alone, or the other roles.",
   NO_ROLE: "Pick how you'll play first!",
+  NINONG_CHALLENGED: "The kids already challenged you, Ninong! You stay a Ninong here.",
+  "bad nickname": "Type a nickname first!",
   "invite not found or season over": "We can't find that family code. Check it with your family!",
   "only the host can do this": "Only the game host can do that.",
   "this ninong is not in the game here": "This ninong isn't in the game here yet.",

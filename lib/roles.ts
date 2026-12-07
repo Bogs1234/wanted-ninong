@@ -73,6 +73,21 @@ export function toggleRole(current: Role[], r: Role): Role[] {
   return sortRoles([...current.filter((x) => x !== "inaanak"), r]);
 }
 
+/**
+ * Changing roles after joining (migration 0012): anyone can switch, but a Ninong a kid has
+ * already challenged keeps Ninong. Inaanak is locked too then, because picking it clears Ninong.
+ */
+export function lockedRolesFor(current: Role[], challenged: boolean): Role[] {
+  return challenged && current.includes("ninong") ? ["ninong", "inaanak"] : [];
+}
+
+/** Would this change end the member's own hunts (no longer an Inaanak)? */
+export const dropsInaanak = (before: Role[], after: Role[]) =>
+  before.includes("inaanak") && !after.includes("inaanak");
+
+/** Same roles, ignoring order? */
+export const sameRoles = (a: Role[], b: Role[]) => sortRoles(a).join() === sortRoles(b).join();
+
 /** "Ninong", "Ninong & Relative", "Ninong, Relative & Friend". */
 export function rolesLabel(rs: Role[]): string {
   const labels = sortRoles(rs).map((r) => ROLE_INFO[r].label);

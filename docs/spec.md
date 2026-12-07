@@ -40,6 +40,16 @@ The first role in the order Inaanak, Ninong, Relative, Friend is the **main role
 the home screen (a Ninong + Relative gets the Ninong home, which has the camera too).
 Everywhere else a person can do what any of their roles can do.
 
+**Changing roles later (Dec 7).** Family tab → own row → **Change my roles** (`/f/[fid]/roles`,
+reuses A2). **Anyone can switch roles** in that family, Inaanak ↔ grown-up included, and change
+their nickname, with no new approval (decided Dec 7). Same picking rules as A2 (Inaanak alone).
+The one lock: **a Ninong the kids already challenged stays a Ninong** there (any request or
+accepted challenge, caught or not; a "Not this year" doesn't count). He can still add or remove
+Relative / Friend, go off duty or leave the family. The database refuses it too.
+Adding Ninong puts nobody on a watch list; the kids still ask and he accepts. A kid who stops
+being an Inaanak is asked first; their open requests and uncaught hunts there end, ninongs they
+already caught stay caught. Only someone who is still a Ninong can be spotted.
+
 ## 3. Joining (screens A1–A4)
 
 **Create a family (host).** Name the family → get an invite link, a 6-character code

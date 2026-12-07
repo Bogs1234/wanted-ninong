@@ -91,6 +91,14 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] **Check (local, Dec 7):** at 375px: host creates family → Add someone → Mika joins (pending) → wrong host password refused (still Mika) → right password → host approves → one-tap switch to Mika → Mika's Watch List; `wn:players` keeps no host sign-in; A1 shows "That's me / Someone new". Alerts after a switch and token age > 1h not tried yet
 - [ ] **Check:** on a real phone, add a kid, host approves, kid catches a ninong, switch back to parent
 
+## Change my roles (Dec 7, spec §2)
+- [x] Decided Dec 7: anyone can switch roles (Inaanak ↔ grown-up too), but a challenged Ninong can't drop Ninong
+- [x] Migration `0012`: `update_my_roles(fid, roles[], nick)` (`NINONG_CHALLENGED`; dropping Inaanak deletes that kid's open, uncaught links); `post_sighting` checks the Ninong role
+- [x] `/f/[fid]/roles` (reuses A2 `RoleStep`), "Change my roles" on your own row in the Family tab; a challenged Ninong sees Ninong locked; a kid dropping Inaanak with hunts is asked first
+- [x] **Check (local SQL, Dec 7, rolled back):** challenged ninong can't drop Ninong or switch to Inaanak but can swap Relative ↔ Friend; unchallenged ninong → Inaanak ok; "Not this year"-only ninong can drop Ninong; host → Inaanak ok; kid hunting → Relative removes the hunt, keeps declined; kid who caught → Friend keeps the catch; Inaanak + Friend refused; blank name refused; outsider refused
+- [ ] **Check:** the screen in the browser at 390px and on a real phone (home switches after a change; Ninong lock; confirm sheet)
+- [x] A host playing alone gets "Change my roles" in the "It's just you so far" card (the member rows only show with 2+ players)
+
 ## Phase 7: Polish (Dec 20–24)
 - [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)
 - [x] Empty states (no ninongs yet, no sightings yet) with friendly copy — most existed; added feed "No ninongs in the game yet" and Family tab "It's just you so far"
