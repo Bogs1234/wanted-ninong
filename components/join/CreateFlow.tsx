@@ -1,8 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
+import { useMyFamilies } from "@/components/families/useMyFamilies";
 import { PasswordField } from "@/components/settings/PasswordField";
 import { setHostPassword } from "@/components/settings/hostPassword";
 import { Button } from "@/components/ui/Button";
@@ -24,18 +25,28 @@ type Step = "name" | "role" | "picture" | "password";
  * No design exists for the name and password steps; they follow the Role screen layout.
  * No phone number (decided Dec 6). The host password brings their families back on a new phone
  * (family code + password); a host who already has one skips that step.
+ * A host can host several families ("Host another family game" in the E2 switcher, ?from=<fid>):
+ * the name and roles start from the family they already host, and Back returns there.
  */
 export function CreateFlow() {
   const router = useRouter();
   const nameId = useId();
+  const from = useSearchParams().get("from");
   const session = useQuery({ queryKey: ["signed-in"], staleTime: Infinity, queryFn: ensureSignedIn });
   const uid = session.data?.id ?? null;
   const prefill = usePicturePrefill(uid);
+  const mine = useMyFamilies();
+  const hosted = mine.data?.families.filter((f) => f.is_host && f.status === "approved") ?? [];
+  const known = hosted.find((f) => f.family_id === from) ?? hosted[0] ?? null;
+  const backHref = known ? `/f/${known.family_id}` : "/";
 
   const [step, setStep] = useState<Step>("name");
   const [familyName, setFamilyName] = useState("");
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [nickname, setNickname] = useState("");
+  // null = not touched yet: start from the name and roles of the family they already host.
+  const [rolesPick, setRoles] = useState<Role[] | null>(null);
+  const [nicknamePick, setNickname] = useState<string | null>(null);
+  const roles = rolesPick ?? known?.roles ?? [];
+  const nickname = nicknamePick ?? known?.nickname ?? "";
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [password, setPassword] = useState("");
   const [passwordSaved, setPasswordSaved] = useState(false);
@@ -160,11 +171,15 @@ export function CreateFlow() {
   return (
     <CreamScreen>
       <div className="mt-[46px] flex items-center gap-2.5">
-        <BackButton href="/" />
-        <h1 className="font-display text-[30px] leading-[1.05] font-extrabold text-red-dark">Start a family game</h1>
+        <BackButton href={backHref} />
+        <h1 className="font-display text-[30px] leading-[1.05] font-extrabold text-red-dark">
+          {known ? "Host another family" : "Start a family game"}
+        </h1>
       </div>
       <p className="mt-1.5 text-[15px] text-muted">
-        For grown-ups. You’ll be the game host and say yes to everyone who joins.
+        {known
+          ? `You’ll host this one too. It’s a separate game: ${known.family_name} won’t see its photos or players.`
+          : "For grown-ups. You’ll be the game host and say yes to everyone who joins."}
       </p>
 
       <label htmlFor={nameId} className="mt-6 font-display text-[17px] font-extrabold">

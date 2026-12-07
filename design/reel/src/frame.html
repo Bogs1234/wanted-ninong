@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Reel frame template. Render: chrome --headless --screenshot --window-size=1080,1920 "frame.html?shot=N" -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=block" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden}
+  body{font-family:'Nunito',sans-serif;position:relative;color:#fff;
+       background:radial-gradient(ellipse at 50% 35%,#17603A 0%,#0F3B26 60%,#0a2a1b 100%)}
+  body.red{background:radial-gradient(ellipse at 50% 35%,#d63a3a 0%,#C62828 55%,#8E1B1B 100%)}
+  .lights{position:absolute;top:0;left:0;right:0;height:110px}
+  .wire{position:absolute;top:-40px;left:-20px;right:-20px;height:90px;border-bottom:5px solid #0E3F26;border-radius:0 0 50% 50%/0 0 100% 100%}
+  body.red .wire{border-color:#5e1111}
+  .bulb{position:absolute;width:30px;height:44px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%}
+  .bulb::before{content:"";position:absolute;top:-10px;left:8px;width:14px;height:12px;background:#2b2b2b;border-radius:3px}
+  .snow{position:absolute;border-radius:50%;background:#fff;opacity:.35}
+  .head{position:absolute;top:150px;left:60px;right:60px;text-align:center}
+  .kicker{font:800 38px 'Nunito';letter-spacing:6px;text-transform:uppercase;color:#F4B400}
+  h1{font:800 108px/1.02 'Baloo 2';text-shadow:0 8px 0 rgba(0,0,0,.25);margin-top:10px}
+  .phone{position:absolute;left:50%;top:520px;width:632px;height:1362px;transform:translateX(-50%) rotate(var(--tilt,0deg));
+         background:#111;border-radius:78px;padding:16px;box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 4px #333 inset}
+  .phone img{width:600px;height:1330px;object-fit:cover;object-position:top;border-radius:64px;display:block}
+  .notch{display:none}
+  .phone{z-index:2}
+  .snow{z-index:1}
+  .head,.logo{z-index:3}
+  .notif{position:absolute;left:50%;top:610px;transform:translateX(-50%);width:880px;background:rgba(255,247,234,.97);color:#2B1B17;
+         border-radius:40px;padding:30px 36px;display:flex;gap:28px;align-items:center;box-shadow:0 30px 60px rgba(0,0,0,.45);z-index:5}
+  .notif .ic{flex:none;width:96px;height:96px;border-radius:24px;background:#C62828;display:grid;place-items:center}
+  .notif b{display:block;font:800 40px 'Baloo 2';line-height:1.1}
+  .notif span{font:700 32px 'Nunito';color:#6B5A52}
+  .notif small{font:800 26px 'Nunito';color:#17603A;letter-spacing:2px;text-transform:uppercase}
+  .tap{position:absolute;z-index:6;width:336px;height:126px;border-radius:44px;border:9px solid #F4B400;box-shadow:0 0 0 16px rgba(244,180,0,.35),0 0 60px 20px rgba(244,180,0,.45)}
+  .end .logo{position:absolute;top:170px;left:0;right:0;text-align:center}
+  .end .logo h1{font-size:150px;line-height:.95}
+  .end .tag{font:800 46px 'Nunito';color:#FFF1D6;margin-top:10px}
+  .cta{position:absolute;left:70px;right:70px;bottom:130px;background:#F4B400;color:#2B1B17;border-radius:44px;text-align:center;
+       padding:30px 20px;font:800 54px/1.1 'Baloo 2';box-shadow:0 14px 0 #B26A00;z-index:7}
+  .url{position:absolute;bottom:44px;left:0;right:0;text-align:center;font:800 38px 'Nunito';color:#D6F0DF;z-index:7}
+  .star{position:absolute;width:110px;height:110px;background:#F4B400;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+</style></head>
+<body>
+<div class="lights"><div class="wire"></div></div>
+<div id="root"></div>
+<script>
+const shots = {
+  1:{kicker:'Pasko na!',title:'Nagtatago na naman<br>si Ninong?',img:'Main.png'},
+  2:{kicker:'Nakita sa mall',title:'Huli sa camera<br>ni Tita!',img:'Report.png',tilt:'-4deg'},
+  3:{kicker:'Ding!',title:'Na-spot si Ninong!',img:'Wanted.png',notif:true},
+  4:{kicker:'Isang tap lang',title:'HULI KA,<br>NINONG!',img:'Wanted.png',tap:true},
+  5:{kicker:'Wala nang takas',title:'Surrender na,<br>Ninong!',img:'Alert.png'},
+  6:{kicker:'Aguinaldo',title:'SECURED!',img:'Caught.png',red:true,tilt:'-3deg'},
+  7:{end:true,img:'Wanted.png'}
+};
+const n = +(new URLSearchParams(location.search).get('shot')||1);
+const s = shots[n];
+const src = f => '../../screenshots/' + f;
+if (s.red) document.body.classList.add('red');
+const L = document.querySelector('.lights'); const cols=['#C62828','#F4B400','#ffffff','#5fd38d'];
+for(let i=0;i<9;i++){const b=document.createElement('div');b.className='bulb';
+  b.style.left=(40+i*122)+'px';b.style.top=(48+Math.sin((i/8)*Math.PI)*34)+'px';b.style.background=cols[i%4];
+  b.style.boxShadow='0 0 30px 8px '+cols[i%4]+'99';L.appendChild(b);}
+let seed=n*7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+for(let i=0;i<40;i++){const d=document.createElement('div');d.className='snow';const r=6+rnd()*12;
+  d.style.cssText+=`width:${r}px;height:${r}px;left:${rnd()*1080}px;top:${120+rnd()*1800}px`;document.body.appendChild(d);}
+const R = document.getElementById('root');
+if (s.end){
+  document.body.classList.add('end');
+  R.innerHTML = `<div class="star" style="left:110px;top:250px"></div><div class="star" style="right:110px;top:250px"></div>
+   <div class="logo"><div class="kicker">Ngayong Pasko</div><h1>Wanted:<br>Ninong</h1><div class="tag">Libre. Pang-pamilya lang.</div></div>
+   <div class="phone" style="top:700px;width:500px;height:1076px;padding:14px;border-radius:64px;--tilt:4deg"><img src="${src(s.img)}" style="width:472px;height:1048px;border-radius:52px"><div class="notch"></div></div>
+   <div class="cta">I-tag ang ninong mong nagtatago!</div><div class="url">wanted-ninong.vercel.app</div>`;
+} else {
+  R.innerHTML = `<div class="head"><div class="kicker">${s.kicker}</div><h1${n===1?' style="font-size:90px"':''}>${s.title}</h1></div>
+    <div class="phone" style="${s.tilt?`--tilt:${s.tilt}`:''}"><img src="${src(s.img)}"><div class="notch"></div></div>`;
+  if (s.notif) R.innerHTML += `<div class="notif"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+     <div><small>Wanted: Ninong · now</small><b>Ninong Jun spotted at SM North EDSA!</b><span>Tita Lorna just snapped him. Go!</span></div></div>`;
+  if (s.tap) R.innerHTML += `<div class="tap" style="left:253px;top:1399px"></div>`;
+}
+</script>
+</body></html>

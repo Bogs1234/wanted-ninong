@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Plus, UserRound } from "lucide-react";
+import { ChevronDown, Plus, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -156,6 +156,17 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
       )}
 
       <JoinWithCode onGo={onClose} />
+
+      {me.isHost && (
+        <Link
+          href={currentFid ? `/new?from=${currentFid}` : "/new"}
+          onClick={onClose}
+          className="flex h-[52px] items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-gold-dark text-[16px] font-extrabold text-gold-dark"
+        >
+          <Star size={18} strokeWidth={2.8} aria-hidden />
+          Host another family game
+        </Link>
+      )}
 
       <Link
         href={currentFid ? `/me?from=${currentFid}` : "/me"}

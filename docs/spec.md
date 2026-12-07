@@ -201,6 +201,9 @@ Inaanaks can also post sightings (same screen as spotters).
   accepted inaanak has been surrendered to.
 - **E2 Switch family:** bottom sheet listing families with role and a news badge
   ("1 new sighting", "2 want to join"), plus "Join another family with a code".
+- **Host another family** (Dec 7): a host also sees **Host another family game** in E2. It opens
+  the same create flow (`/new?from=<fid>`) with their name and roles prefilled from the family
+  they already host; no password step (they have one). Each family stays a separate game.
 - A sighting belongs to exactly one family and is only visible there.
 - Hiding rules are per person, so they follow him to every family.
 
