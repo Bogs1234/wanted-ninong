@@ -52,10 +52,13 @@ export function BackButton({ onClick, href }: { onClick?: () => void; href?: str
   );
 }
 
-/** Full-screen "one moment" state. */
+/**
+ * Full-screen "one moment" state. It fades in only after 250ms, so a quick load goes straight
+ * from one screen to the next without a green flash in between.
+ */
 export function LoadingScreen({ text = "One moment..." }: { text?: string }) {
   return (
-    <GreenScreen className="justify-center">
+    <GreenScreen className="justify-center animate-fade [animation-delay:250ms]">
       <Parol width={90} className="animate-pulse motion-reduce:animate-none" />
       <p className="mt-4 font-display text-[20px] font-extrabold" role="status">
         {text}

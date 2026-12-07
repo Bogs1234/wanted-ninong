@@ -58,8 +58,8 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /*
-   * New screen slides up a little and fades in. Fill "backwards" only: once it ends, no
-   * transform is left on the wrapper, so fixed sheets and sticky navs inside behave normally.
+   * New screen's content slides up a little and fades in (see .page-in below). Fill "backwards"
+   * only: once it ends, no transform is left behind, so fixed sheets inside behave normally.
    */
   --animate-page: page-in 320ms var(--ease-out-soft) backwards;
   /* Cards and list rows rise in (use with .stagger on the list). */
@@ -241,6 +241,18 @@ body {
 /* ...but not inside a light card or sheet that sits in a dark area. */
 .text-white :is(.bg-white, .bg-cream, .bg-paper) :focus-visible {
   outline-color: var(--color-ink);
+}
+
+/*
+ * New screen: its content slides up and fades in, while the bottom nav, the lights strip and
+ * other background art, sheets (they have their own slide-up) and the page background stay put
+ * (no blink when switching tabs or families). It runs whenever a
+ * screen's <main> is put on the page or shown again: new route, another family, the waiting
+ * screen, loading -> content. Templates add .page-in. :where() keeps this weaker than any
+ * animate-* class, so headlines still stamp in.
+ */
+:where(.page-in > main > :not(nav, svg.absolute, .fixed)) {
+  animation: var(--animate-page);
 }
 
 /* List rows rise in one after another. Put .stagger on the <ul>. */

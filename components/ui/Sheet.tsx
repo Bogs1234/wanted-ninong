@@ -48,7 +48,8 @@ export function Sheet({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex max-h-[90dvh] w-full max-w-[480px] animate-sheet flex-col gap-3 overflow-y-auto rounded-t-[30px] bg-cream px-5 text-ink pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] outline-none"
+        // Children keep their size (no flex-shrink), so a tall list scrolls instead of squishing buttons.
+        className="relative flex max-h-[90dvh] w-full max-w-[480px] animate-sheet flex-col gap-3 overflow-y-auto overscroll-contain *:shrink-0 rounded-t-[30px] bg-cream px-5 text-ink pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] outline-none"
       >
         <div aria-hidden className="h-[5px] w-12 self-center rounded-full bg-toggle-off" />
         <div className="flex items-center justify-between gap-3">

@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Plus, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { friendlyError } from "@/lib/errors";
@@ -85,9 +85,14 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
     return { name: here?.nickname ?? "New player", isHost: families.some((f) => f.is_host) };
   }, [families, currentFid]);
 
+  // Close and navigate in one transition: the sheet stays up ("Opening...") until the other
+  // family is ready, then both change together, so the old home never shows bare in between.
+  const [opening, startOpening] = useTransition();
   function open(f: MyFamily) {
-    onClose();
-    router.push(`/f/${f.family_id}`);
+    startOpening(() => {
+      onClose();
+      router.push(`/f/${f.family_id}`);
+    });
   }
 
   return (
@@ -178,8 +183,8 @@ export function FamilyList({ currentFid, onClose }: { currentFid: string | null;
       </Link>
 
       {chosen && (
-        <Button fullWidth onClick={() => open(chosen)}>
-          Open {chosen.family_name}
+        <Button fullWidth disabled={opening} onClick={() => open(chosen)}>
+          {opening ? "Opening..." : `Open ${chosen.family_name}`}
         </Button>
       )}
     </>

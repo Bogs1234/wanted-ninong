@@ -127,6 +127,14 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [ ] **Check:** Watch List (Badges button) and Ninong home (Hiding rules button, gold board header) in the browser
 - [ ] **Check:** on a real phone
 
+## Pa-huli: a ninong posts himself (Dec 7, spec §6)
+- [x] Migration `0014`: `post_sighting` allows `ninong = auth.uid()` for a ninong in the game here; off duty still blocks it; his own post skips the safe-place check (no location read, nothing in `sighting_checks`); same 10/hour limit
+- [x] C2 lists him first as **Me** (`reportChoices`) with his own copy (**Tell my inaanaks!**); **Pa-huli? Post where you are** card on Ninong home until every inaanak here caught him
+- [x] "Jun spotted Jun" wording replaced on the feed, poster, Huli ka alert, Ninong home and caught screen; **Remove my post** on his own post
+- [x] **Check (local SQL, Dec 7, rolled back):** self-post accepted; a kid's `send_huli` from it → `huli_sent`; off duty → `OFF_DUTY`
+- [x] `0014` applied on the hosted project (Dec 7, `supabase db push`); app deployed to Vercel from `main` (`f511394`)
+- [ ] **Check:** on a real phone in prod: ninong posts himself → his inaanak gets the alert and can send Huli ka
+
 ## Phase 7: Polish (Dec 20–24)
 - [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)
 - [x] Empty states (no ninongs yet, no sightings yet) with friendly copy — most existed; added feed "No ninongs in the game yet" and Family tab "It's just you so far"
