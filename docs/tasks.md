@@ -103,7 +103,8 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] "Pick a password" after **Ask to join** (`components/join/PasswordStep.tsx`, **Skip for now**); profile card for everyone (`PasswordCard kind="player"`)
 - [x] `/restore`: family code + name in the family + password (hosts leave the name empty)
 - [x] **Check (local, Dec 7):** `scripts/check-player-password.mjs` (9 checks: lookup empty before a password, login saved at once, code + nickname any case, wrong nickname empty, wrong password refused, same account back, still in the family, tries table unreadable, 21st lookup refused); at 375px: join → "Pick a password" → save → clear the phone → `/restore` with code + "jojo" + password → same account, waiting screen
-- [ ] **Check:** on the hosted project, apply `0013`; a kid's password works on a second real phone
+- [x] `0013` applied on the hosted project (Dec 7, `supabase db push`)
+- [ ] **Check:** on the hosted project, a kid's password works on a second real phone (needs the app code deployed)
 
 ## Change my roles (Dec 7, spec §2)
 - [x] Decided Dec 7: anyone can switch roles (Inaanak ↔ grown-up too), but a challenged Ninong can't drop Ninong
@@ -113,6 +114,16 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [ ] **Check:** the screen in the browser at 390px and on a real phone (home switches after a change; Ninong lock; confirm sheet)
 - [x] Ninongs have no Family tab: Me (`/me?from=<fid>`) has a "My roles" card with "Change my roles" for that family, for every role
 - [x] A host playing alone gets "Change my roles" in the "It's just you so far" card (the member rows only show with 2+ players)
+
+## Family board (Dec 7, no design screen)
+- [x] `/f/[fid]/board`, linked from the Family tab ("See the family board"): every approved player as a square card (Avatar + nickname, Santa hat overlay; your own card says "You" with a green border); ninong cards open their wanted poster
+- [x] Ninongs in a row on top, inaanaks below, each joined to their ninongs by a curvy hanging string: red yarn while looking (also after "Huli ka!"), gold light string with bulbs once surrendered. Only **accepted** links between approved members (rule 4); requested / declined draw nothing
+- [x] Relatives and friends scattered underneath (brick rows, seeded nudge + tilt from the user id, so nothing jumps); kids sit under the middle of their ninongs so strings cross less
+- [x] Read-only, same RLS-scoped `useMembers` / `useLinks` queries as the Family tab; no new migration or write path. Screen readers get a hidden "Mika is looking for Ninong Jun" list
+- [x] Layout math in `lib/board.ts` (`lib/board.test.ts`: only accepted links, ninong/kid/scatter bands, strings not straight, stable, no overlaps and inside the board at 335/350/390/440px)
+- [x] **Check (local, Dec 7):** seeded family (3 ninongs, 4 kids, looking / huli_sent / surrendered links + one requested, 3 relatives/friends) at 375px, 390px and desktop
+- [ ] Ninongs have no Family tab, so they only reach the board by its link; add an entry point for them if wanted
+- [ ] **Check:** on a real phone
 
 ## Phase 7: Polish (Dec 20–24)
 - [x] Safe places: add home/office with "Use my current location" (owner-only), pass spotter location to `post_sighting` only at send time — card on Hiding rules (max 3); migration `0007`: coordinates rounded to ~100 m and write-only (even the owner reads only the name), checked on the server only, every location check counted (10/hour, before the safe-place test) so nobody can probe for his home; kids are never asked; if a grown-up says no to location the post goes through (decided Dec 6)

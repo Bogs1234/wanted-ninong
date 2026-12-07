@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ImageOff, Image as ImageIcon, Pencil, UserMinus } from "lucide-react";
+import { ChevronRight, ImageOff, Image as ImageIcon, Pencil, Spline, UserMinus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -103,6 +103,22 @@ export function MembersScreen() {
               Change my roles
             </Link>
           </div>
+        )}
+
+        {members.data && list.length > 1 && (
+          <Link
+            href={`/f/${fid}/board`}
+            className="press flex min-h-14 items-center gap-3 rounded-[18px] border-2 border-line bg-white px-4 py-2.5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-wanted-bg text-red">
+              <Spline size={22} strokeWidth={2.4} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[17px] leading-tight font-extrabold">See the family board</span>
+              <span className="block text-[13px] font-bold text-muted">Who’s looking for which ninong</span>
+            </span>
+            <ChevronRight size={20} strokeWidth={2.6} className="text-muted" aria-hidden />
+          </Link>
         )}
 
         {members.data &&
