@@ -84,8 +84,14 @@ several-roles rule as A2.
 
 **New phone:** "I've played before" → a **host** types the family code + host password →
 all their families come back. Hosts can set or change the password in their profile (`/me`).
-No phone numbers or SMS anywhere (decided Dec 6). Everyone else, kids and other grown-ups,
-opens the family link again and the host approves them again.
+No phone numbers or SMS anywhere (decided Dec 6).
+
+**Passwords for kids and grown-ups** (decided Dec 7): after **Ask to join**, a new player sees
+"Pick a password" (at least 8 characters) with **Skip for now**. They can set or change it in
+their profile (`/me`) any time. On a new phone: family code + their nickname in that family +
+password (any case; if two players share the nickname, the one whose password fits). Switching
+to them on a shared phone stays one tap (only hosts are locked). Without a password, they open
+the family link again and the host approves them again.
 
 ## 3b. One phone, several players (switch player)
 

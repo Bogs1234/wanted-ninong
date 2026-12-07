@@ -4,16 +4,32 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { hasHostPassword, HOST_PASSWORD_MIN, passwordError, passwordOk } from "@/lib/hostLogin";
+import { hasAnyPassword, hasHostPassword, HOST_PASSWORD_MIN, passwordError, passwordOk } from "@/lib/hostLogin";
 import { currentUser } from "@/lib/supabase/session";
-import { meUserKey, setHostPassword } from "./hostPassword";
+import { meUserKey, setMyPassword, type PasswordKind } from "./hostPassword";
 import { PasswordField } from "./PasswordField";
 
+const COPY = {
+  host: {
+    title: "Host password",
+    body: "On a new phone, tap “I’ve played before” and type your family code and this password. All your families come back.",
+    set: "Set my host password",
+    field: "Your host password",
+  },
+  player: {
+    title: "Your password",
+    body: "On a new phone, tap “I’ve played before” and type your family code, your name in the family and this password.",
+    set: "Pick a password",
+    field: "Your password",
+  },
+} as const;
+
 /**
- * Hosts only: set or change the host password (spec §3 "New phone"). On a new phone, the family
- * code + this password brings all their families back. Never shown to the family.
+ * Set or change the password (spec §3 "New phone"). Hosts: family code + this password brings all
+ * their families back. Kids and other grown-ups (Dec 7): family code + nickname + this password.
+ * Never shown to the family.
  */
-export function HostPasswordCard() {
+export function PasswordCard({ kind }: { kind: PasswordKind }) {
   const qc = useQueryClient();
   const user = useQuery({ queryKey: meUserKey, queryFn: currentUser });
   const [editing, setEditing] = useState(false);
@@ -21,14 +37,15 @@ export function HostPasswordCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState(false);
-  const has = hasHostPassword(user.data);
+  const has = kind === "host" ? hasHostPassword(user.data) : hasAnyPassword(user.data);
+  const copy = COPY[kind];
 
   async function save() {
     if (!passwordOk(pw)) return;
     setBusy(true);
     setError(null);
     try {
-      await setHostPassword(pw);
+      await setMyPassword(pw, kind);
       setEditing(false);
       setPw("");
       setJustSaved(true);
@@ -42,19 +59,16 @@ export function HostPasswordCard() {
 
   return (
     <section
-      aria-labelledby="host-pw-title"
+      aria-labelledby="pw-title"
       className="mt-4 flex flex-col gap-2.5 rounded-[20px] border-2 border-line bg-white px-4 py-3.5"
     >
       <div className="flex items-start gap-2.5">
         <KeyRound size={22} strokeWidth={2.4} className="mt-0.5 shrink-0 text-green" aria-hidden />
         <div>
-          <h2 id="host-pw-title" className="font-display text-[19px] leading-[1.1] font-extrabold">
-            Host password
+          <h2 id="pw-title" className="font-display text-[19px] leading-[1.1] font-extrabold">
+            {copy.title}
           </h2>
-          <p className="text-[13px] font-semibold text-muted">
-            On a new phone, tap “I’ve played before” and type your family code and this password. All your
-            families come back.
-          </p>
+          <p className="text-[13px] font-semibold text-muted">{copy.body}</p>
         </div>
       </div>
 
@@ -70,7 +84,7 @@ export function HostPasswordCard() {
 
       {!has && !editing && (
         <Button variant="outline" color="green" size="md" fullWidth onClick={() => setEditing(true)} disabled={user.isPending}>
-          Set my host password
+          {copy.set}
         </Button>
       )}
 
@@ -83,7 +97,7 @@ export function HostPasswordCard() {
           }}
         >
           <PasswordField
-            label={has ? "New password" : "Your host password"}
+            label={has ? "New password" : copy.field}
             value={pw}
             onChange={setPw}
             autoComplete="new-password"
@@ -112,18 +126,6 @@ export function HostPasswordCard() {
         </p>
       )}
       <p className="text-[12px] font-semibold text-muted">Only for getting back in. Your family never sees it.</p>
-    </section>
-  );
-}
-
-/** Kids and other grown-ups: no password, the host lets them back in. */
-export function RecoveryNote() {
-  return (
-    <section className="mt-4 rounded-[20px] bg-paper px-4 py-3.5">
-      <h2 className="font-display text-[18px] leading-[1.1] font-extrabold">New phone?</h2>
-      <p className="mt-1 text-[14px] font-semibold text-muted">
-        Just open your family’s link again. Your host will let you back in.
-      </p>
     </section>
   );
 }

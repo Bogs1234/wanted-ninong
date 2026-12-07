@@ -91,6 +91,20 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] **Check (local, Dec 7):** at 375px: host creates family → Add someone → Mika joins (pending) → wrong host password refused (still Mika) → right password → host approves → one-tap switch to Mika → Mika's Watch List; `wn:players` keeps no host sign-in; A1 shows "That's me / Someone new". Alerts after a switch and token age > 1h not tried yet
 - [ ] **Check:** on a real phone, add a kid, host approves, kid catches a ninong, switch back to parent
 
+## Keep kids signed in (Dec 7)
+- [x] A network hiccup never signs anyone out or makes a new account (`lib/supabase/session.ts` throws → "Try again")
+- [x] Sign-in backup `wn:me` (`lib/sessionBackup.ts`, test): passwordless player on now only; if the phone lost its sign-in, the same account comes back (`refreshSession`)
+- [x] **Check (local, Dec 7):** delete the `sb-*` cookies → reload `/join/…` → same anonymous user id back from `wn:me`
+- [ ] **Check (local):** same after the proxy rotated the token (short `jwt_expiry`); offline cold load makes no new account; switch kid → kid → host → kid still works and `wn:me` never holds the host
+- [ ] **Check:** on an iPhone Home Screen app, still the same kid after a week away
+
+## Passwords for kids and grown-ups (Dec 7)
+- [x] Migration `0013`: `player_sign_in_names(code, nick)` (max 20 lookups per code per hour) + `player_sign_in_tries`
+- [x] "Pick a password" after **Ask to join** (`components/join/PasswordStep.tsx`, **Skip for now**); profile card for everyone (`PasswordCard kind="player"`)
+- [x] `/restore`: family code + name in the family + password (hosts leave the name empty)
+- [x] **Check (local, Dec 7):** `scripts/check-player-password.mjs` (9 checks: lookup empty before a password, login saved at once, code + nickname any case, wrong nickname empty, wrong password refused, same account back, still in the family, tries table unreadable, 21st lookup refused); at 375px: join → "Pick a password" → save → clear the phone → `/restore` with code + "jojo" + password → same account, waiting screen
+- [ ] **Check:** on the hosted project, apply `0013`; a kid's password works on a second real phone
+
 ## Change my roles (Dec 7, spec §2)
 - [x] Decided Dec 7: anyone can switch roles (Inaanak ↔ grown-up too), but a challenged Ninong can't drop Ninong
 - [x] Migration `0012`: `update_my_roles(fid, roles[], nick)` (`NINONG_CHALLENGED`; dropping Inaanak deletes that kid's open, uncaught links); `post_sighting` checks the Ninong role

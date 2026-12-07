@@ -119,6 +119,15 @@ Errors meant for the UI are raised as codes: `OFF_DUTY`, `SAFE_PLACE`, `SLOW_DOW
   account. Everyone else (kids and other grown-ups) opens the family link again and the host
   approves them again.
 
+- **Player password** (`0013`, Dec 7): kids and other grown-ups may pick one (after "Ask to
+  join", skippable, or on `/me`). Login name `p-<16 random hex>@players.wanted-ninong.invalid`
+  (`newPlayerLogin`, `lib/hostLogin.ts`); a host who already has a host login keeps it.
+  `/restore` with a nickname calls `player_sign_in_names(code, nick)`: login names of approved or
+  pending members of that family with that nickname (lower/trim) who set a password, either
+  domain; the browser tries each with `signInWithPassword`. Max 20 lookups per code per hour
+  (`player_sign_in_tries`: code + time only, no policies). Player logins are **not** host-locked
+  in the switcher (`hostLogin` hint stays null) and are kept in the sign-in backup.
+
 ## Several players on one phone (decided Dec 7, `docs/spec.md` §3b)
 
 **Device only. No table, column or RPC links accounts together** (that would tie people
@@ -148,6 +157,16 @@ across families and break rule 1). The server never learns that two players shar
   one (step 1), then `signInAnonymously()` directly
   (not `ensureSignedIn`, which keeps the current session), then the normal join flow. The new
   player joins **pending**; the host approves as usual.
+- **Sign-in backup** (`wn:me`, `lib/sessionBackup.ts`, Dec 7): the player who is on now, unless
+  a host with a password, has `{ userId, refresh_token }` copied to
+  `localStorage` on every auth event and whenever the app comes back to the front (`proxy.ts`
+  rotates cookies without an event). iPhone Home Screen apps can lose page-written cookies
+  after a few days; then `currentUser()` / `ensureSignedIn()` find no session and bring the same
+  account back with `refreshSession({ refresh_token })`, instead of a new anonymous account.
+  Never holds a host with a password (cleared when one signs in). Never cleared on sign-out;
+  cleared only when the server rejects it. A restore only runs when there is no session at all,
+  and drops any parked copy of that player in `wn:players`. A network error never signs anyone
+  out or starts a new account: the screen says "Try again".
 - **Alerts** (active player only, decided Dec 7): after a switch, if notification permission is already
   granted, re-save this phone's push subscription for the new player via
   `save_push_subscription` (it already moves a shared phone's endpoint to the caller, `0005`).

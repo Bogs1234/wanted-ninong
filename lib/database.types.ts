@@ -167,6 +167,20 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"player_sign_in_tries": {
+                  Row: {
+                    "at": string,"code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"code": string
+                  }
+                  Update: {
+                    "at"?: string,"code"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_kind": string,"avatar_path": string | null,"buddy": string,"created_at": string,"id": string,"santa_hat": boolean
@@ -416,6 +430,9 @@ isOneToOne: false
                            },
 "normalize_roles":
 { Args: { "rs": (Database["public"]['Enums']["member_role"])[] }; Returns: (Database["public"]['Enums']["member_role"])[]
+                           },
+"player_sign_in_names":
+{ Args: { "code": string,"nick": string }; Returns: (string)[]
                            },
 "post_sighting":
 { Args: { "fid": string,"ninong": string,"note_text"?: string,"place": string,"spotter_lat"?: number,"spotter_lng"?: number }; Returns: string

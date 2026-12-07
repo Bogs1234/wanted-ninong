@@ -9,11 +9,13 @@ import { GreenScreen, LoadingScreen, MessageScreen } from "@/components/ui/Scree
 import { Parol } from "@/components/ui/icons";
 import { friendlyError } from "@/lib/errors";
 import { lastFamily } from "@/lib/families";
+import { hasAnyPassword } from "@/lib/hostLogin";
 import { savePicture, type PictureChoice } from "@/lib/picture";
 import type { Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
 import { ensureSignedIn } from "@/lib/supabase/session";
 import { JoinAnother } from "./JoinAnother";
+import { PasswordStep } from "./PasswordStep";
 import { WhoIsThis } from "./SomeoneNew";
 import { PictureStep } from "./PictureStep";
 import { RoleStep } from "./RoleStep";
@@ -60,6 +62,7 @@ export function JoinFlow() {
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [joined, setJoined] = useState<string | null>(null);
 
   // Already in (or waiting for) this family? Ask who is holding the phone (spec §3b).
   const already = invite.data?.mine;
@@ -135,12 +138,16 @@ export function JoinFlow() {
         my_roles: roles,
       });
       if (joinErr) throw joinErr;
-      router.replace(`/f/${fid}`);
+      // No password yet? Offer one, so they can come back on a new phone (Dec 7).
+      if (hasAnyPassword(invite.data?.user)) router.replace(`/f/${fid}`);
+      else setJoined(fid);
     } catch (e) {
       setError(friendlyError(e));
       setBusy(false);
     }
   }
+
+  if (joined) return <PasswordStep nickname={nickname.trim()} onDone={() => router.replace(`/f/${joined}`)} />;
 
   if (step === "role")
     return (

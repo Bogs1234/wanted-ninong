@@ -81,8 +81,9 @@ public/manifest.webmanifest, public/sw.js
 4. **A ninong is only on a watch list after he accepts.** He can go off duty, hide any
    sighting of himself, and leave any family.
 5. **Kids give no personal data.** Kids only enter a nickname and choose a photo or a
-   Christmas buddy. No email, phone or birthday for anyone. Only a host picks a password
-   (for a new phone); nobody else has one.
+   Christmas buddy. No email, phone or birthday for anyone. A password (for a new phone) is
+   the only extra: a host must pick one; kids and other grown-ups are offered one after
+   joining and may skip it (Dec 7). It lives only in Supabase Auth behind a made-up login name.
 6. **Only approved members see anything.** A pending member sees only the "waiting for
    the host" screen.
 7. All writes that change game state go through the SQL functions in the migration
