@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronRight, Megaphone } from "lucide-react";
+import { Bell, ChevronRight, Megaphone, Shield } from "lucide-react";
 import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
@@ -69,9 +69,16 @@ export function NinongHome() {
             className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-[14px] font-extrabold"
           />
           <Link
+            href={`/settings/hiding?from=${fid}`}
+            aria-label="Hiding rules"
+            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20"
+          >
+            <Shield size={22} strokeWidth={2} aria-hidden />
+          </Link>
+          <Link
             href={`/f/${fid}/alerts`}
             aria-label="Alerts"
-            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20"
           >
             <Bell size={22} strokeWidth={2} aria-hidden />
           </Link>

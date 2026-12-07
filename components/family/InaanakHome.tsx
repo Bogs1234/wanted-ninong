@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { BadgeBagIcon } from "@/components/ui/icons";
 import { Lights } from "@/components/ui/Lights";
 import { LoadingScreen } from "@/components/ui/Screen";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -86,13 +87,22 @@ export function InaanakHome() {
               />
             </div>
           </div>
-          <Link
-            href={`/f/${fid}/alerts`}
-            aria-label="Alerts"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
-          >
-            <Bell size={22} strokeWidth={2} aria-hidden />
-          </Link>
+          <div className="flex shrink-0 gap-2">
+            <Link
+              href={`/f/${fid}/badges`}
+              aria-label="Badges"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
+            >
+              <BadgeBagIcon size={22} strokeWidth={2} />
+            </Link>
+            <Link
+              href={`/f/${fid}/alerts`}
+              aria-label="Alerts"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
+            >
+              <Bell size={22} strokeWidth={2} aria-hidden />
+            </Link>
+          </div>
         </div>
         <div className="relative mt-4 flex gap-2.5">
           <div className="flex-1 rounded-[18px] bg-white px-3.5 py-2.5 text-ink">

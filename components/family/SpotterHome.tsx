@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, User } from "lucide-react";
 import Link from "next/link";
 import { FamilySwitchButton } from "@/components/families/FamilySwitcher";
 import { Avatar } from "@/components/ui/Avatar";
@@ -57,9 +57,16 @@ export function SpotterHome() {
             </div>
           </div>
           <Link
+            href={`/me?from=${fid}`}
+            aria-label="Me"
+            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
+          >
+            <User size={22} strokeWidth={2} aria-hidden />
+          </Link>
+          <Link
             href={`/f/${fid}/alerts`}
             aria-label="Alerts"
-            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/16"
           >
             <Bell size={22} strokeWidth={2} aria-hidden />
           </Link>

@@ -116,13 +116,15 @@ Work top to bottom, one slice per Claude Code session. Each slice: database → 
 - [x] A host playing alone gets "Change my roles" in the "It's just you so far" card (the member rows only show with 2+ players)
 
 ## Family board (Dec 7, no design screen)
-- [x] `/f/[fid]/board`, linked from the Family tab ("See the family board"): every approved player as a square card (Avatar + nickname, Santa hat overlay; your own card says "You" with a green border); ninong cards open their wanted poster
+- [x] `/f/[fid]/board`, a **Board** tab in every bottom nav: every approved player as a square card (Avatar + nickname, Santa hat overlay; your own card says "You" with a green border); ninong cards open their wanted poster
 - [x] Ninongs in a row on top, inaanaks below, each joined to their ninongs by a curvy hanging string: red yarn while looking (also after "Huli ka!"), gold light string with bulbs once surrendered. Only **accepted** links between approved members (rule 4); requested / declined draw nothing
 - [x] Relatives and friends scattered underneath (brick rows, seeded nudge + tilt from the user id, so nothing jumps); kids sit under the middle of their ninongs so strings cross less
 - [x] Read-only, same RLS-scoped `useMembers` / `useLinks` queries as the Family tab; no new migration or write path. Screen readers get a hidden "Mika is looking for Ninong Jun" list
 - [x] Layout math in `lib/board.ts` (`lib/board.test.ts`: only accepted links, ninong/kid/scatter bands, strings not straight, stable, no overlaps and inside the board at 335/350/390/440px)
 - [x] **Check (local, Dec 7):** seeded family (3 ninongs, 4 kids, looking / huli_sent / surrendered links + one requested, 3 relatives/friends) at 375px, 390px and desktop
-- [ ] Ninongs have no Family tab, so they only reach the board by its link; add an entry point for them if wanted
+- [x] Board tab for every role (decided Dec 7). What it pushed out of the nav is a round button next to the bell on that home: Hiding rules (Ninong home), Badges (Watch List), Me (Lookout). The board header is gold for a ninong
+- [x] **Check (local, Dec 7):** Lookout home at 390px (Me + bell buttons, Board tab opens the board, tab highlighted)
+- [ ] **Check:** Watch List (Badges button) and Ninong home (Hiding rules button, gold board header) in the browser
 - [ ] **Check:** on a real phone
 
 ## Phase 7: Polish (Dec 20–24)

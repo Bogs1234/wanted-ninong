@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Lights } from "@/components/ui/Lights";
-import { BackButton } from "@/components/ui/Screen";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { layoutBoard, type CardKind } from "@/lib/board";
 import { FamilyNav } from "./FamilyNav";
@@ -60,16 +59,17 @@ export function BoardScreen() {
 
   const failed = members.isError || links.isError;
   const loading = !failed && (members.isPending || links.isPending);
+  const ninong = me.role === "ninong";
 
   return (
     <main className="flex min-h-dvh flex-1 flex-col bg-cream">
-      <header className="relative rounded-b-[28px] bg-green px-5 pb-5 text-white">
-        <Lights on="green" />
-        <div className="flex items-start gap-3 pt-[46px]">
-          <BackButton href={`/f/${fid}/family`} />
+      {/* A bottom-nav tab for everyone: gold header for a ninong, like his home. */}
+      <header className={`relative rounded-b-[28px] px-5 pb-5 text-white ${ninong ? "bg-gold-dark" : "bg-green"}`}>
+        <Lights on={ninong ? "gold" : "green"} />
+        <div className="pt-[46px]">
           <div className="min-w-0">
             <h1 className="font-display text-[30px] leading-[1.05] font-extrabold">Family board</h1>
-            <div className="mt-0.5 truncate text-[14px] font-bold text-mint">
+            <div className={`mt-0.5 truncate text-[14px] font-bold ${ninong ? "text-paper" : "text-mint"}`}>
               {me.family_name}
               {members.data && ` · ${list.length} ${list.length === 1 ? "player" : "players"}`}
             </div>
@@ -196,7 +196,7 @@ export function BoardScreen() {
         )}
       </div>
 
-      <FamilyNav active={`/f/${fid}/family`} />
+      <FamilyNav active={`/f/${fid}/board`} />
     </main>
   );
 }
